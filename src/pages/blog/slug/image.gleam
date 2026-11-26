@@ -47,6 +47,14 @@ fn serve(
   case found {
     Ok(Response(status: 304, headers:, ..)) ->
       Response(status: 304, headers:, body: EmptyBody)
+      |> response.set_header("cache-control", "public, max-age=86400")
+    Ok(Response(status: 200, headers:, body:)) ->
+      Response(
+        status: 200,
+        headers:,
+        body: ReadableStreamBody(stream.from_fetch_body(body)),
+      )
+      |> response.set_header("cache-control", "public, max-age=86400")
     Ok(Response(status:, headers:, body:)) ->
       Response(
         status:,
