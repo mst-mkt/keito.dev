@@ -85,6 +85,6 @@ fn view(context: Context) -> Element(Nil) {
       ]),
       ogp.property("og:type", "website"),
     ],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }

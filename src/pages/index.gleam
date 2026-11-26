@@ -340,7 +340,7 @@ fn view(
         html.link([attribute.rel("me"), attribute.href(profile.url)])
       })
     ],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }
 

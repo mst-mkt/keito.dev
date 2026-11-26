@@ -129,11 +129,11 @@ fn view(
       ]),
       html.link([
         attribute.rel("stylesheet"),
-        attribute.href("/entry/markdown.css"),
+        attribute.href(context.assets.markdown),
       ]),
       ..view_meta(entry, og_image)
     ],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }
 

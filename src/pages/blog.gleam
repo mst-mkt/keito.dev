@@ -91,7 +91,7 @@ fn view(context: Context, posts: List(Post)) -> Element(Nil) {
       ogp.property("og:type", "website"),
       feed.link(),
     ],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }
 

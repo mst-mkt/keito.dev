@@ -1,4 +1,5 @@
 import components/dock
+import lib/assets.{type Assets}
 import lib/ogp
 import lustre/attribute
 import lustre/element.{type Element}
@@ -20,9 +21,9 @@ pub fn document(
   right right: List(Element(Nil)),
   dock dock: List(dock.Item(Nil)),
   head head: List(Element(Nil)),
-  client_entry client_entry: String,
+  assets assets: Assets,
 ) -> Element(Nil) {
-  page(title, og_image, [client_script(client_entry, []), ..head], [
+  page(title, og_image, assets, [client_script(assets, []), ..head], [
     html.div([attribute.class("flex justify-center gap-x-12 px-6 py-24")], [
       sidebar(left),
       html.main([attribute.class("w-full max-w-2xl min-w-0")], content),
@@ -34,22 +35,22 @@ pub fn document(
 
 pub fn shell(
   title: String,
-  client_entry: String,
+  assets: Assets,
   head head: List(Element(Nil)),
   body body: List(Element(Nil)),
 ) -> Element(Nil) {
   let script =
-    client_script(client_entry, [attribute.attribute("blocking", "render")])
+    client_script(assets, [attribute.attribute("blocking", "render")])
 
-  page(title, og_image, [script, ..head], body)
+  page(title, og_image, assets, [script, ..head], body)
 }
 
 fn client_script(
-  client_entry: String,
+  assets: Assets,
   attributes: List(attribute.Attribute(Nil)),
 ) -> Element(Nil) {
   html.script(
-    [attribute.type_("module"), attribute.src(client_entry), ..attributes],
+    [attribute.type_("module"), attribute.src(assets.client), ..attributes],
     "",
   )
 }
@@ -57,6 +58,7 @@ fn client_script(
 fn page(
   title: String,
   og_image: String,
+  assets: Assets,
   head: List(Element(Nil)),
   body: List(Element(Nil)),
 ) -> Element(Nil) {
@@ -102,7 +104,7 @@ fn page(
       ]),
       html.link([
         attribute.rel("stylesheet"),
-        attribute.href("/entry/style.css"),
+        attribute.href(assets.style),
       ]),
       html.link([
         attribute.rel("webmention"),

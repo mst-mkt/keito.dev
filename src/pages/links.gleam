@@ -101,7 +101,7 @@ fn view(context: Context, links: List(Link)) -> Element(Nil) {
       dock.Link("Add link", link.new_path, icons.plus),
     ],
     head: [base.canonical(link.list_path), ogp.property("og:type", "website")],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }
 

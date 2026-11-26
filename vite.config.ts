@@ -57,19 +57,17 @@ export default defineConfig({
     client: {
       build: {
         rolldownOptions: {
-          input: {
-            client: "entry/client.ts",
-            style: "entry/style.css",
-            markdown: "entry/markdown.css",
-          },
+          input: { client: "entry/client.ts" },
           output: {
             entryFileNames: "assets/[name].js",
-            assetFileNames: ({ names }) =>
-              names.some((name) => name.endsWith(".css"))
-                ? "entry/[name][extname]"
-                : "assets/[name][extname]",
+            assetFileNames: "assets/[name][extname]",
           },
         },
+      },
+    },
+    ssr: {
+      build: {
+        cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"],
       },
     },
   },

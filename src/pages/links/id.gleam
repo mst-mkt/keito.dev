@@ -178,6 +178,6 @@ fn view(context: Context, current: Link) -> Element(Nil) {
       base.canonical(link.page_path(current.id)),
       ogp.property("og:type", "website"),
     ],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }

@@ -96,7 +96,7 @@ fn view(
 
   case resolved {
     Docs(module:, stories:) ->
-      base.shell(module, context.client_entry, head: [], body: [
+      base.shell(module, context.assets, head: [], body: [
         view_layout(
           modules,
           module,
@@ -108,7 +108,7 @@ fn view(
     Show(module:, story: entry) ->
       base.shell(
         module <> "/" <> story.name(entry),
-        context.client_entry,
+        context.assets,
         head: [],
         body: [
           view_layout(
@@ -130,7 +130,7 @@ fn view(
         ]
       }
 
-      base.shell(story.name(entry), context.client_entry, head:, body: [
+      base.shell(story.name(entry), context.assets, head:, body: [
         html.main([attribute.class("p-8")], [element]),
       ])
     }

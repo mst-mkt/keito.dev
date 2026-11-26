@@ -68,6 +68,6 @@ fn view(context: Context, path: String) -> Element(Nil) {
     right: [],
     dock: [],
     head: [],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }

@@ -77,6 +77,6 @@ fn view(context: Context, draft: Draft, errors: Errors) -> Element(Nil) {
       dock.Link("All links", link.list_path, icons.list),
     ],
     head: [],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }

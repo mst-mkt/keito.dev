@@ -95,6 +95,6 @@ fn view(context: Context, current: Link) -> Element(Nil) {
       ),
     ],
     head: [],
-    client_entry: context.client_entry,
+    assets: context.assets,
   )
 }
