@@ -1,8 +1,8 @@
+import features/blog/highlight
 import gleam/javascript/promise.{type Promise}
 import gleam/option.{type Option}
 import gleam/result
 import gleam/string
-import lib/highlight
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html

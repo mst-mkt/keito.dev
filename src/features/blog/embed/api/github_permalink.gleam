@@ -3,6 +3,7 @@ import features/blog/embed/api/remote
 import features/blog/embed/components/github_permalink.{
   type Lines, type Permalink, Permalink, Range, WholeFile,
 }
+import features/blog/highlight
 import gleam/bool
 import gleam/dynamic/decode
 import gleam/http
@@ -12,7 +13,6 @@ import gleam/json
 import gleam/list
 import gleam/result
 import gleam/string
-import lib/highlight
 import platform/cloudflare/env
 import server/context.{type Context}
 

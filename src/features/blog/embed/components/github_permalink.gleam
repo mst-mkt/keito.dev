@@ -1,8 +1,8 @@
 import components/icons
+import features/blog/highlight.{type Token}
 import gleam/int
 import gleam/list
 import gleam/string
-import lib/highlight.{type Token}
 import lib/story.{type Story}
 import lustre/attribute
 import lustre/element.{type Element}

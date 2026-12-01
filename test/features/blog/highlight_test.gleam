@@ -1,5 +1,5 @@
+import features/blog/highlight.{Token}
 import gleam/json
-import lib/highlight.{Token}
 import lustre/element
 import lustre/element/html
 

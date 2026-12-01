@@ -30,24 +30,14 @@ const langs = () => [
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
-export const get = () => {
-  if (highlighter === undefined) {
-    highlighter = createHighlighterCore({
-      themes: themes(),
-      langs: langs(),
-      engine: createOnigurumaEngine(import("shiki/onig.wasm?init")),
-    });
-  }
+export const highlight = async (code: string, lang: string) => {
+  highlighter ??= createHighlighterCore({
+    themes: themes(),
+    langs: langs(),
+    engine: createOnigurumaEngine(import("shiki/onig.wasm?init")),
+  });
 
-  return highlighter;
-};
-
-export const isLoaded = (highlighter: HighlighterCore, lang: string) => {
-  return highlighter.getLoadedLanguages().includes(lang);
-};
-
-export const tokens = (highlighter: HighlighterCore, code: string, lang: string) => {
-  const { tokens } = highlighter.codeToTokens(code, {
+  const { tokens } = (await highlighter).codeToTokens(code, {
     lang,
     themes: { light: "github-light", dark: "github-dark" },
     defaultColor: "light-dark()",
