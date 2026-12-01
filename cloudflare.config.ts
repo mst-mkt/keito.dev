@@ -1,11 +1,10 @@
 import { bindings, defineConfig } from "cf/config";
-import * as entrypoint from "./entry/worker.ts" with { type: "cf-worker" };
 
 export default defineConfig({
   worker: {
     name: "keito-dev",
     compatibilityDate: "2026-10-06",
-    entrypoint,
+    entrypoint: "virtual:gleam-worker",
     domains: ["keito.dev", "uuid.keito.dev", "a6920af8-2f39-417b-b112-ced60f6d4ba7.keito.dev"],
     workersDev: false,
     previewUrls: false,

@@ -13,7 +13,7 @@ import gleam/option.{type Option, None, Some}
 import gleam/order.{type Order}
 import gleam/string
 
-const stylesheet_directory = "entry"
+const stylesheet_directory = "styles"
 
 const stylesheet = "style.css"
 

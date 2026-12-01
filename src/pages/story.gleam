@@ -79,13 +79,12 @@ pub fn handle(
     [], [#(module, _), ..], _ ->
       promise.resolve(respond.redirect(302, story.docs_path(module)))
     _, _, Ok(resolved) ->
-      promise.resolve(respond.html(200, view(context, modules, resolved, query)))
+      promise.resolve(respond.html(200, view(modules, resolved, query)))
     _, _, Error(Nil) -> promise.resolve(respond.redirect(302, "/story"))
   }
 }
 
 fn view(
-  context: Context,
   modules: List(Module),
   resolved: Route,
   query: List(#(String, String)),
@@ -96,7 +95,7 @@ fn view(
 
   case resolved {
     Docs(module:, stories:) ->
-      base.shell(module, context.assets, head: [], body: [
+      base.shell(module, head: [], body: [
         view_layout(
           modules,
           module,
@@ -106,20 +105,15 @@ fn view(
         ),
       ])
     Show(module:, story: entry) ->
-      base.shell(
-        module <> "/" <> story.name(entry),
-        context.assets,
-        head: [],
-        body: [
-          view_layout(
-            modules,
-            module,
-            story.path(module, entry),
-            carry,
-            view_story(module, entry, query, globals, carry),
-          ),
-        ],
-      )
+      base.shell(module <> "/" <> story.name(entry), head: [], body: [
+        view_layout(
+          modules,
+          module,
+          story.path(module, entry),
+          carry,
+          view_story(module, entry, query, globals, carry),
+        ),
+      ])
     Canvas(story: entry) -> {
       let #(element, _) = story.run(entry, query)
 
@@ -130,7 +124,7 @@ fn view(
         ]
       }
 
-      base.shell(story.name(entry), context.assets, head:, body: [
+      base.shell(story.name(entry), head:, body: [
         html.main([attribute.class("p-8")], [element]),
       ])
     }

@@ -1,9 +1,11 @@
 import gleam/list
-import lib/assets.{type Assets}
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 import site
+
+@external(javascript, "url:/styles/style.css", "default")
+fn stylesheet_url() -> String
 
 pub type Document {
   Document(
@@ -17,7 +19,7 @@ pub type Document {
   )
 }
 
-pub fn render(document: Document, assets: Assets) -> Element(Nil) {
+pub fn render(document: Document) -> Element(Nil) {
   let Document(title:, head:, open_graph:, left:, content:, right:, dock:) =
     document
 
@@ -68,8 +70,15 @@ pub fn render(document: Document, assets: Assets) -> Element(Nil) {
       ]),
       html.link([
         attribute.rel("stylesheet"),
-        attribute.href(assets.style),
+        attribute.href(stylesheet_url()),
       ]),
+      html.script(
+        [
+          attribute.type_("module"),
+          attribute.src("/assets/client.js"),
+        ],
+        "",
+      ),
       html.link([
         attribute.rel("webmention"),
         attribute.href("https://webmention.io/keito.dev/webmention"),
@@ -78,7 +87,6 @@ pub fn render(document: Document, assets: Assets) -> Element(Nil) {
         attribute.name("twitter:card"),
         attribute.content("summary_large_image"),
       ]),
-      client_script(assets, []),
       ..list.append(open_graph, head)
     ]),
     html.body([], [
@@ -108,7 +116,6 @@ pub fn render(document: Document, assets: Assets) -> Element(Nil) {
 
 pub fn shell(
   title: String,
-  assets: Assets,
   head head: List(Element(Nil)),
   body body: List(Element(Nil)),
 ) -> Element(Nil) {
@@ -145,13 +152,20 @@ pub fn shell(
       ]),
       html.link([
         attribute.rel("stylesheet"),
-        attribute.href(assets.style),
+        attribute.href(stylesheet_url()),
       ]),
       html.link([
         attribute.rel("webmention"),
         attribute.href("https://webmention.io/keito.dev/webmention"),
       ]),
-      client_script(assets, [attribute.attribute("blocking", "render")]),
+      html.script(
+        [
+          attribute.type_("module"),
+          attribute.src("/assets/client.js"),
+          attribute.attribute("blocking", "render"),
+        ],
+        "",
+      ),
       ..head
     ]),
     html.body([], body),
@@ -160,14 +174,4 @@ pub fn shell(
 
 fn og_property(name: String, content: String) -> Element(Nil) {
   html.meta([attribute.attribute("property", name), attribute.content(content)])
-}
-
-fn client_script(
-  assets: Assets,
-  attributes: List(attribute.Attribute(Nil)),
-) -> Element(Nil) {
-  html.script(
-    [attribute.type_("module"), attribute.src(assets.client), ..attributes],
-    "",
-  )
 }

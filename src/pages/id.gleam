@@ -34,11 +34,11 @@ pub fn handle(
   promise.resolve(case format {
     Markdown -> respond.markdown(200, uuid.markdown())
     Terminal -> respond.text(200, uuid.text())
-    Html -> respond.html(200, view(context))
+    Html -> respond.html(200, view())
   })
 }
 
-fn view(context: Context) -> Element(Nil) {
+fn view() -> Element(Nil) {
   base.Document(
     title: uuid.value,
     open_graph: [],
@@ -88,5 +88,5 @@ fn view(context: Context) -> Element(Nil) {
       ]),
     ],
   )
-  |> base.render(context.assets)
+  |> base.render
 }

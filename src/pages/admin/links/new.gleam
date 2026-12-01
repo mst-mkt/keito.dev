@@ -35,18 +35,18 @@ pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
 
       case submitted {
         Ok(saved) -> respond.redirect(303, link.page_path(saved.id))
-        Error(errors) -> respond.html(400, view(context, draft, errors))
+        Error(errors) -> respond.html(400, view(draft, errors))
       }
     }
     _ -> {
       let draft = link.empty_draft
 
-      promise.resolve(respond.html(200, view(context, draft, link.no_errors)))
+      promise.resolve(respond.html(200, view(draft, link.no_errors)))
     }
   }
 }
 
-fn view(context: Context, draft: Draft, errors: Errors) -> Element(Nil) {
+fn view(draft: Draft, errors: Errors) -> Element(Nil) {
   base.Document(
     title: "New link",
     open_graph: [],
@@ -78,5 +78,5 @@ fn view(context: Context, draft: Draft, errors: Errors) -> Element(Nil) {
     ]),
     head: [],
   )
-  |> base.render(context.assets)
+  |> base.render
 }

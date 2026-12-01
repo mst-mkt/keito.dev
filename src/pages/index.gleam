@@ -71,7 +71,7 @@ pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
       use profiles <- promise.await(store.list(context.env))
       use posts <- promise.map(posts)
 
-      respond.html(200, view(context, profiles, posts))
+      respond.html(200, view(profiles, posts))
       |> respond.link(sitemap.path, [
         #("rel", "sitemap"),
         #("type", "application/xml"),
@@ -175,11 +175,7 @@ fn inline_link(text: String, url: String) -> String {
   terminal.link(terminal.underline(text), url)
 }
 
-fn view(
-  context: Context,
-  profiles: List(Link),
-  posts: List(Post),
-) -> Element(Nil) {
+fn view(profiles: List(Link), posts: List(Post)) -> Element(Nil) {
   base.Document(
     title: "",
     open_graph: [],
@@ -352,7 +348,7 @@ fn view(
       })
     ],
   )
-  |> base.render(context.assets)
+  |> base.render
 }
 
 fn view_more(text: String, href: String) -> Element(Nil) {

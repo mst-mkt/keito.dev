@@ -2,7 +2,6 @@ import gleam/http/request
 import gleam/javascript/promise.{type Promise}
 import hinoto.{type JsRequest, type JsResponse}
 import hinoto/runtime/workers.{type WorkersContext}
-import lib/assets.{type Assets}
 import pages/blog/slug/og
 import pages/story
 import platform/cloudflare/env.{type Env}
@@ -10,10 +9,12 @@ import server
 import server/middleware
 import server/router
 
-pub fn handler(
-  assets: Assets,
-) -> fn(JsRequest, Env, WorkersContext) -> Promise(JsResponse) {
-  use req, context <- server.serve(assets)
+pub fn fetch(
+  js_request: JsRequest,
+  env: Env,
+  ctx: WorkersContext,
+) -> Promise(JsResponse) {
+  use req, context <- server.serve(js_request, env, ctx)
 
   case request.path_segments(req) {
     ["story", "og.png"] -> {

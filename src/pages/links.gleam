@@ -32,7 +32,7 @@ pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
   case format {
     Markdown -> respond.markdown(200, markdown_view(links))
     Terminal -> respond.text(200, text_view(links))
-    Html -> respond.html(200, view(context, links))
+    Html -> respond.html(200, view(links))
   }
 }
 
@@ -65,7 +65,7 @@ fn text_view(links: List(Link)) -> String {
   ])
 }
 
-fn view(context: Context, links: List(Link)) -> Element(Nil) {
+fn view(links: List(Link)) -> Element(Nil) {
   base.Document(
     title: "Links",
     open_graph: [],
@@ -107,7 +107,7 @@ fn view(context: Context, links: List(Link)) -> Element(Nil) {
       ]),
     ],
   )
-  |> base.render(context.assets)
+  |> base.render
 }
 
 fn view_item(item: Link) -> Element(Nil) {

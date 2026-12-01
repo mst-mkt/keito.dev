@@ -39,8 +39,7 @@ pub fn handle(
       promise.resolve(respond.markdown(200, markdown_view(current)))
     Ok(current), Terminal ->
       promise.resolve(respond.text(200, text_view(current)))
-    Ok(current), Html ->
-      promise.resolve(respond.html(200, view(context, current)))
+    Ok(current), Html -> promise.resolve(respond.html(200, view(current)))
     Error(_), _ -> not_found.handle(req, context)
   }
 }
@@ -74,7 +73,7 @@ fn text_view(current: Link) -> String {
   ])
 }
 
-fn view(context: Context, current: Link) -> Element(Nil) {
+fn view(current: Link) -> Element(Nil) {
   let short_url = link.short_url(current.id)
 
   base.Document(
@@ -181,5 +180,5 @@ fn view(context: Context, current: Link) -> Element(Nil) {
       ]),
     ],
   )
-  |> base.render(context.assets)
+  |> base.render
 }

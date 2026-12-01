@@ -31,6 +31,9 @@ import server/middleware
 import server/respond
 import site
 
+@external(javascript, "url:/styles/markdown.css", "default")
+fn markdown_stylesheet_url() -> String
+
 pub fn handle(
   req: Request(Body),
   context: Context,
@@ -62,8 +65,7 @@ fn handle_page(
       use event_card <- promise.map(event_card)
 
       case article {
-        Ok(article) ->
-          respond.html(200, view(context, entry, article, event_card))
+        Ok(article) -> respond.html(200, view(entry, article, event_card))
         Error(Nil) -> respond.text(503, "Service Unavailable")
       }
     }
@@ -72,7 +74,6 @@ fn handle_page(
 }
 
 fn view(
-  context: Context,
   entry: Post,
   article: Article,
   event_card: Element(Nil),
@@ -148,12 +149,12 @@ fn view(
       ]),
       html.link([
         attribute.rel("stylesheet"),
-        attribute.href(context.assets.markdown),
+        attribute.href(markdown_stylesheet_url()),
       ]),
       ..view_meta(entry, og_image)
     ],
   )
-  |> base.render(context.assets)
+  |> base.render
 }
 
 fn view_meta(entry: Post, og_image: String) -> List(Element(Nil)) {

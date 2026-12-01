@@ -42,25 +42,19 @@ pub fn handle(
 
       case submitted {
         Ok(saved) -> respond.redirect(303, link.page_path(saved.id))
-        Error(errors) ->
-          respond.html(400, view(context, current, draft, errors))
+        Error(errors) -> respond.html(400, view(current, draft, errors))
       }
     }
     Ok(current), _ ->
       promise.resolve(respond.html(
         200,
-        view(context, current, link.to_draft(current), link.no_errors),
+        view(current, link.to_draft(current), link.no_errors),
       ))
     Error(_), _ -> not_found.handle(req, context)
   }
 }
 
-fn view(
-  context: Context,
-  current: Link,
-  draft: Draft,
-  errors: Errors,
-) -> Element(Nil) {
+fn view(current: Link, draft: Draft, errors: Errors) -> Element(Nil) {
   base.Document(
     title: "Edit " <> current.name,
     open_graph: [],
@@ -113,5 +107,5 @@ fn view(
     ]),
     head: [],
   )
-  |> base.render(context.assets)
+  |> base.render
 }

@@ -20,7 +20,10 @@ import server/format.{Html, Markdown, Terminal}
 import server/respond
 import site
 
-pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
+pub fn handle(
+  req: Request(Body),
+  _context: Context,
+) -> Promise(Response(Body)) {
   use format <- format.negotiate(req)
 
   promise.resolve(case format {
@@ -29,7 +32,7 @@ pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
     Html ->
       respond.html(
         404,
-        view(context, result.unwrap(uri.percent_decode(req.path), req.path)),
+        view(result.unwrap(uri.percent_decode(req.path), req.path)),
       )
   })
 }
@@ -46,7 +49,7 @@ fn markdown_view() -> String {
   ])
 }
 
-fn view(context: Context, path: String) -> Element(Nil) {
+fn view(path: String) -> Element(Nil) {
   base.Document(
     title: "Not Found",
     open_graph: [],
@@ -76,5 +79,5 @@ fn view(context: Context, path: String) -> Element(Nil) {
     dock: dock.view("Menu", []),
     head: [],
   )
-  |> base.render(context.assets)
+  |> base.render
 }

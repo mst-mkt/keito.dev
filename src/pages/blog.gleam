@@ -32,7 +32,7 @@ pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
   case posts, format {
     Ok(posts), Markdown -> respond.markdown(200, markdown_view(posts))
     Ok(posts), Terminal -> respond.text(200, text_view(posts))
-    Ok(posts), Html -> respond.html(200, view(context, posts))
+    Ok(posts), Html -> respond.html(200, view(posts))
     Error(Nil), _ -> respond.text(503, "Service Unavailable")
   }
 }
@@ -58,7 +58,7 @@ fn text_view(posts: List(Post)) -> String {
   ])
 }
 
-fn view(context: Context, posts: List(Post)) -> Element(Nil) {
+fn view(posts: List(Post)) -> Element(Nil) {
   base.Document(
     title: "Blog",
     open_graph: [],
@@ -95,7 +95,7 @@ fn view(context: Context, posts: List(Post)) -> Element(Nil) {
       feed.link(),
     ],
   )
-  |> base.render(context.assets)
+  |> base.render
 }
 
 fn view_year(group: #(Int, List(Post))) -> Element(Nil) {

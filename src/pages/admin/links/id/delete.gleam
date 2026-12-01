@@ -32,12 +32,12 @@ pub fn handle(
 
       respond.redirect(303, link.list_path)
     }
-    Ok(current), _ -> promise.resolve(respond.html(200, view(context, current)))
+    Ok(current), _ -> promise.resolve(respond.html(200, view(current)))
     Error(_), _ -> not_found.handle(req, context)
   }
 }
 
-fn view(context: Context, current: Link) -> Element(Nil) {
+fn view(current: Link) -> Element(Nil) {
   base.Document(
     title: "Delete " <> current.name,
     open_graph: [],
@@ -96,5 +96,5 @@ fn view(context: Context, current: Link) -> Element(Nil) {
     ]),
     head: [],
   )
-  |> base.render(context.assets)
+  |> base.render
 }
