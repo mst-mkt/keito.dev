@@ -5,7 +5,7 @@ import gleam/option.{None, Some}
 
 const url = "https://www.npmjs.com/package/@mst-mkt/mixi2-application-sdk-ts"
 
-pub fn decoder_test() {
+pub fn decoder_reads_package_with_downloads_test() {
   let body =
     json.object([
       #("name", json.string("@mst-mkt/mixi2-application-sdk-ts")),
@@ -29,7 +29,7 @@ pub fn decoder_test() {
     ))
 }
 
-pub fn decoder_without_description_test() {
+pub fn package_without_description_has_none_test() {
   let body =
     json.object([
       #("name", json.string("@mst-mkt/mixi2-application-sdk-ts")),

@@ -18,7 +18,7 @@ fn property(property: String, content: String) -> Meta {
   Meta(name: None, property: Some(property), content: Some(content))
 }
 
-pub fn decoder_og_title_test() {
+pub fn og_title_takes_precedence_over_title_test() {
   let head =
     Head(..empty(), titles: ["Title"], metas: [property("og:title", "OG")])
 
@@ -27,7 +27,7 @@ pub fn decoder_og_title_test() {
   assert title == "OG"
 }
 
-pub fn decoder_first_title_test() {
+pub fn first_title_is_used_without_og_title_test() {
   let head = Head(..empty(), titles: ["Title", "Other"])
 
   let assert Ok(LinkCard(title:, ..)) = decode(head)
@@ -35,7 +35,7 @@ pub fn decoder_first_title_test() {
   assert title == "Title"
 }
 
-pub fn decoder_trimmed_title_test() {
+pub fn title_is_trimmed_test() {
   let head = Head(..empty(), titles: ["\n  Title\n"])
 
   let assert Ok(LinkCard(title:, ..)) = decode(head)
@@ -43,7 +43,7 @@ pub fn decoder_trimmed_title_test() {
   assert title == "Title"
 }
 
-pub fn decoder_untitled_test() {
+pub fn untitled_page_falls_back_to_url_test() {
   let head = empty()
 
   let assert Ok(LinkCard(title:, ..)) = decode(head)
@@ -51,7 +51,7 @@ pub fn decoder_untitled_test() {
   assert title == url
 }
 
-pub fn decoder_empty_og_title_test() {
+pub fn empty_og_title_is_ignored_test() {
   let head =
     Head(..empty(), titles: ["Title"], metas: [property("og:title", "")])
 
@@ -60,7 +60,7 @@ pub fn decoder_empty_og_title_test() {
   assert title == "Title"
 }
 
-pub fn decoder_meta_name_test() {
+pub fn description_is_read_from_meta_name_test() {
   let head =
     Head(..empty(), metas: [
       Meta(name: Some("description"), property: None, content: Some("Text")),
@@ -71,7 +71,7 @@ pub fn decoder_meta_name_test() {
   assert description == Some("Text")
 }
 
-pub fn decoder_html_entity_test() {
+pub fn html_entities_are_decoded_test() {
   let head = Head(..empty(), metas: [property("og:title", "A &amp; B")])
 
   let assert Ok(LinkCard(title:, ..)) = decode(head)
@@ -79,7 +79,7 @@ pub fn decoder_html_entity_test() {
   assert title == "A & B"
 }
 
-pub fn decoder_relative_image_test() {
+pub fn relative_image_is_resolved_against_page_url_test() {
   let head = Head(..empty(), metas: [property("og:image", "/ogp.png")])
 
   let assert Ok(LinkCard(image:, ..)) = decode(head)
@@ -87,7 +87,7 @@ pub fn decoder_relative_image_test() {
   assert image == Some("https://www.example.com/ogp.png")
 }
 
-pub fn decoder_image_base_test() {
+pub fn image_is_resolved_against_base_element_test() {
   let head =
     Head(..empty(), base: Some("/assets/"), metas: [
       property("og:image", "ogp.png"),
@@ -98,7 +98,7 @@ pub fn decoder_image_base_test() {
   assert image == Some("https://www.example.com/assets/ogp.png")
 }
 
-pub fn decoder_shortcut_icon_test() {
+pub fn shortcut_icon_is_used_as_icon_test() {
   let head =
     Head(..empty(), links: [
       Link(rel: Some("Shortcut Icon"), href: Some("/favicon.ico")),
@@ -109,7 +109,7 @@ pub fn decoder_shortcut_icon_test() {
   assert icon == Some("https://www.example.com/favicon.ico")
 }
 
-pub fn decoder_stylesheet_link_test() {
+pub fn stylesheet_link_is_not_icon_test() {
   let head =
     Head(..empty(), links: [
       Link(rel: Some("stylesheet"), href: Some("/style.css")),
@@ -120,7 +120,7 @@ pub fn decoder_stylesheet_link_test() {
   assert icon == None
 }
 
-pub fn decoder_uppercase_meta_test() {
+pub fn meta_property_is_case_insensitive_test() {
   let head = Head(..empty(), metas: [property("OG:Title", "OG")])
 
   let assert Ok(LinkCard(title:, ..)) = decode(head)
@@ -128,7 +128,7 @@ pub fn decoder_uppercase_meta_test() {
   assert title == "OG"
 }
 
-pub fn decoder_site_from_host_test() {
+pub fn site_name_falls_back_to_host_test() {
   let head = empty()
 
   let assert Ok(LinkCard(site:, ..)) = decode(head)

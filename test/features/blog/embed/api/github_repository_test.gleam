@@ -18,7 +18,7 @@ fn body(language: json.Json) -> String {
   |> json.to_string
 }
 
-pub fn decoder_test() {
+pub fn decoder_reads_repository_test() {
   let body =
     body(
       json.object([
@@ -42,7 +42,7 @@ pub fn decoder_test() {
     ))
 }
 
-pub fn decoder_without_language_test() {
+pub fn repository_without_language_has_none_test() {
   let body = body(json.null())
 
   let assert Ok(Repository(language:, ..)) = json.parse(body, api.decoder())

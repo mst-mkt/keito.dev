@@ -28,7 +28,7 @@ fn values_story() -> story.Story {
   })
 }
 
-pub fn run_defaults_test() {
+pub fn controls_start_from_defaults_test() {
   let query = []
 
   let #(_, controls) = story.run(controls_story(), query)
@@ -41,7 +41,7 @@ pub fn run_defaults_test() {
     ]
 }
 
-pub fn run_query_values_test() {
+pub fn query_overrides_defaults_test() {
   let query = [#("label", "Submit"), #("variant", "primary")]
 
   let #(_, controls) = story.run(controls_story(), query)
@@ -53,7 +53,8 @@ pub fn run_query_values_test() {
   )
 }
 
-pub fn run_checked_checkbox_test() {
+// A checked checkbox is submitted after its hidden "false" input.
+pub fn checked_checkbox_reads_as_true_test() {
   let query = [#("disabled", "false"), #("disabled", "true")]
 
   let #(_, controls) = story.run(controls_story(), query)
@@ -61,7 +62,7 @@ pub fn run_checked_checkbox_test() {
   assert list.contains(controls, Bool(name: "disabled", value: True))
 }
 
-pub fn run_unchecked_checkbox_test() {
+pub fn unchecked_checkbox_reads_as_false_test() {
   let query = [#("disabled", "false")]
 
   let #(_, controls) = story.run(controls_story(), query)
@@ -69,7 +70,7 @@ pub fn run_unchecked_checkbox_test() {
   assert list.contains(controls, Bool(name: "disabled", value: False))
 }
 
-pub fn run_unknown_select_option_test() {
+pub fn unknown_select_option_falls_back_to_default_test() {
   let query = [#("variant", "danger")]
 
   let #(_, controls) = story.run(controls_story(), query)
@@ -80,7 +81,7 @@ pub fn run_unknown_select_option_test() {
   )
 }
 
-pub fn run_present_optional_test() {
+pub fn optional_with_default_value_starts_enabled_test() {
   let query = []
 
   let #(_, controls) = story.run(values_story(), query)
@@ -92,7 +93,7 @@ pub fn run_present_optional_test() {
   )
 }
 
-pub fn run_absent_optional_test() {
+pub fn optional_without_default_value_starts_disabled_test() {
   let query = []
 
   let #(_, controls) = story.run(values_story(), query)
@@ -101,7 +102,7 @@ pub fn run_absent_optional_test() {
   assert list.contains(controls, Number(name: "rank_value", value: 1))
 }
 
-pub fn run_unchecked_optional_test() {
+pub fn optional_can_be_disabled_by_query_test() {
   let query = [#("description", "false")]
 
   let #(_, controls) = story.run(values_story(), query)
@@ -109,15 +110,7 @@ pub fn run_unchecked_optional_test() {
   assert list.contains(controls, Bool(name: "description", value: False))
 }
 
-pub fn run_number_default_test() {
-  let query = []
-
-  let #(_, controls) = story.run(values_story(), query)
-
-  assert list.contains(controls, Number(name: "stars", value: 128))
-}
-
-pub fn run_number_query_test() {
+pub fn number_is_read_from_query_test() {
   let query = [#("stars", "52300")]
 
   let #(_, controls) = story.run(values_story(), query)
@@ -125,7 +118,7 @@ pub fn run_number_query_test() {
   assert list.contains(controls, Number(name: "stars", value: 52_300))
 }
 
-pub fn run_invalid_number_test() {
+pub fn invalid_number_falls_back_to_default_test() {
   let query = [#("stars", "many")]
 
   let #(_, controls) = story.run(values_story(), query)

@@ -1,6 +1,6 @@
 import lib/html_entity
 
-pub fn decode_named_reference_test() {
+pub fn named_references_are_decoded_test() {
   let text = "&lt;Tips &amp; Tricks&gt;"
 
   let result = html_entity.decode(text)
@@ -8,7 +8,7 @@ pub fn decode_named_reference_test() {
   assert result == "<Tips & Tricks>"
 }
 
-pub fn decode_decimal_reference_test() {
+pub fn decimal_references_are_decoded_test() {
   let text = "a&#8212;b"
 
   let result = html_entity.decode(text)
@@ -16,7 +16,7 @@ pub fn decode_decimal_reference_test() {
   assert result == "a—b"
 }
 
-pub fn decode_hex_reference_test() {
+pub fn hex_references_are_decoded_test() {
   let text = "a&#x2014;b"
 
   let result = html_entity.decode(text)
@@ -24,7 +24,7 @@ pub fn decode_hex_reference_test() {
   assert result == "a—b"
 }
 
-pub fn decode_only_once_test() {
+pub fn references_are_decoded_only_once_test() {
   let text = "&amp;lt;"
 
   let result = html_entity.decode(text)
@@ -32,7 +32,7 @@ pub fn decode_only_once_test() {
   assert result == "&lt;"
 }
 
-pub fn keep_unknown_reference_test() {
+pub fn unknown_reference_is_kept_test() {
   let text = "&copy; 2026"
 
   let result = html_entity.decode(text)
@@ -40,7 +40,7 @@ pub fn keep_unknown_reference_test() {
   assert result == "&copy; 2026"
 }
 
-pub fn keep_unterminated_reference_test() {
+pub fn unterminated_reference_is_kept_test() {
   let text = "AT&T & co"
 
   let result = html_entity.decode(text)
@@ -48,7 +48,7 @@ pub fn keep_unterminated_reference_test() {
   assert result == "AT&T & co"
 }
 
-pub fn keep_signed_reference_test() {
+pub fn signed_numeric_reference_is_kept_test() {
   let text = "&#+65; &#x-41;"
 
   let result = html_entity.decode(text)
@@ -56,7 +56,7 @@ pub fn keep_signed_reference_test() {
   assert result == "&#+65; &#x-41;"
 }
 
-pub fn keep_invalid_codepoint_test() {
+pub fn surrogate_codepoint_is_kept_test() {
   let text = "&#xD800;"
 
   let result = html_entity.decode(text)

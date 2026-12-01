@@ -8,7 +8,7 @@ fn metadata(fetched_at: String) -> Dynamic {
   ])
 }
 
-pub fn is_stale_fresh_test() {
+pub fn cache_fetched_within_a_day_is_fresh_test() {
   let metadata = metadata("1000")
 
   let result = cache.is_stale(metadata, at: 1000 + 24 * 60 * 60)
@@ -16,7 +16,7 @@ pub fn is_stale_fresh_test() {
   assert result == False
 }
 
-pub fn is_stale_old_test() {
+pub fn cache_older_than_a_day_is_stale_test() {
   let metadata = metadata("1000")
 
   let result = cache.is_stale(metadata, at: 1000 + 24 * 60 * 60 + 1)
@@ -24,7 +24,7 @@ pub fn is_stale_old_test() {
   assert result == True
 }
 
-pub fn is_stale_without_fetched_at_test() {
+pub fn cache_without_fetch_time_is_stale_test() {
   let metadata = dynamic.nil()
 
   let result = cache.is_stale(metadata, at: 1000)
@@ -32,25 +32,25 @@ pub fn is_stale_without_fetched_at_test() {
   assert result == True
 }
 
-pub fn entry_found_test() {
+pub fn found_response_is_cached_for_30_days_test() {
   let result = cache.entry(Found("{}"), cached: True)
 
   assert result == Ok(#("{}", 30 * 24 * 60 * 60))
 }
 
-pub fn entry_gone_test() {
+pub fn gone_resource_is_remembered_for_30_days_test() {
   let result = cache.entry(Gone, cached: True)
 
   assert result == Ok(#("", 30 * 24 * 60 * 60))
 }
 
-pub fn entry_failed_without_cache_test() {
+pub fn failure_without_cache_is_retried_after_an_hour_test() {
   let result = cache.entry(Failed, cached: False)
 
   assert result == Ok(#("", 60 * 60))
 }
 
-pub fn entry_failed_with_cache_test() {
+pub fn failure_keeps_existing_cache_test() {
   let result = cache.entry(Failed, cached: True)
 
   assert result == Error(Nil)

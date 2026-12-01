@@ -1,5 +1,6 @@
 import features/blog/post.{type Post, Event, Post}
 import gleam/json
+import gleam/list
 import gleam/option.{None, Some}
 import gleam/result
 import gleam/time/calendar.{
@@ -18,7 +19,7 @@ fn new_post(slug: String, published_at: Date) -> Post {
   )
 }
 
-pub fn decoder_test() {
+pub fn decoder_reads_index_entry_test() {
   let body =
     json.object([
       #("slug", json.string("a")),
@@ -51,7 +52,7 @@ pub fn decoder_test() {
     ))
 }
 
-pub fn decoder_defaults_test() {
+pub fn decoder_fills_optional_fields_test() {
   let body =
     json.object([
       #("slug", json.string("a")),
@@ -63,12 +64,6 @@ pub fn decoder_defaults_test() {
   let result = json.parse(body, post.decoder())
 
   assert result == Ok(new_post("a", Date(2025, November, 15)))
-}
-
-pub fn image_url_test() {
-  assert post.image_url("a", "./b.webp") == "/blog/a/b.webp"
-  assert post.image_url("a", "https://example.com/b.webp")
-    == "https://example.com/b.webp"
 }
 
 pub fn decoder_rejects_invalid_date_test() {
@@ -85,7 +80,43 @@ pub fn decoder_rejects_invalid_date_test() {
   assert result.is_error(decoded)
 }
 
-pub fn group_by_year_test() {
+pub fn relative_image_is_served_from_post_test() {
+  let src = "./images/b.webp"
+
+  let url = post.image_url("a", src)
+
+  assert url == "/blog/a/images/b.webp"
+}
+
+pub fn absolute_image_is_kept_test() {
+  let src = "https://example.com/b.webp"
+
+  let url = post.image_url("a", src)
+
+  assert url == src
+}
+
+pub fn last_updated_falls_back_to_published_date_test() {
+  let entry = new_post("a", Date(2025, January, 1))
+
+  let updated = post.last_updated(entry)
+
+  assert updated == Date(2025, January, 1)
+}
+
+pub fn last_updated_prefers_updated_date_test() {
+  let entry =
+    Post(
+      ..new_post("a", Date(2025, January, 1)),
+      updated_at: Some(Date(2025, March, 1)),
+    )
+
+  let updated = post.last_updated(entry)
+
+  assert updated == Date(2025, March, 1)
+}
+
+pub fn posts_are_grouped_by_year_in_order_test() {
   let posts = [
     new_post("c", Date(2026, January, 1)),
     new_post("b", Date(2025, December, 31)),
@@ -104,7 +135,7 @@ pub fn group_by_year_test() {
     ]
 }
 
-pub fn recent_test() {
+pub fn recent_posts_are_within_one_year_test() {
   let posts = [
     new_post("c", Date(2026, November, 3)),
     new_post("b", Date(2025, November, 17)),
@@ -113,14 +144,10 @@ pub fn recent_test() {
 
   let recent = post.recent(posts, at: Date(2026, November, 17))
 
-  assert recent
-    == [
-      new_post("c", Date(2026, November, 3)),
-      new_post("b", Date(2025, November, 17)),
-    ]
+  assert list.map(recent, fn(entry) { entry.slug }) == ["c", "b"]
 }
 
-pub fn recent_leap_day_test() {
+pub fn one_year_before_leap_day_is_end_of_february_test() {
   let posts = [
     new_post("b", Date(2027, March, 1)),
     new_post("a", Date(2027, February, 28)),
@@ -128,5 +155,5 @@ pub fn recent_leap_day_test() {
 
   let recent = post.recent(posts, at: Date(2028, February, 29))
 
-  assert recent == [new_post("b", Date(2027, March, 1))]
+  assert list.map(recent, fn(entry) { entry.slug }) == ["b"]
 }

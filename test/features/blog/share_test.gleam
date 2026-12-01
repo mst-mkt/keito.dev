@@ -3,7 +3,7 @@ import features/blog/share
 import gleam/option.{None}
 import gleam/time/calendar.{Date, November}
 
-pub fn intent_url_encodes_query_test() {
+pub fn intent_url_encodes_title_and_post_url_test() {
   let entry =
     Post(
       slug: "a",

@@ -1,6 +1,6 @@
 import features/blog/markdown/heading
 
-pub fn slug_test() {
+pub fn slug_lowercases_and_drops_symbols_test() {
   let text = "Hello, World!"
 
   let slug = heading.slug(text)
@@ -8,7 +8,7 @@ pub fn slug_test() {
   assert slug == "hello-world"
 }
 
-pub fn slug_non_ascii_test() {
+pub fn slug_keeps_non_ascii_letters_test() {
   let text = "Café"
 
   let slug = heading.slug(text)

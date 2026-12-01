@@ -1,30 +1,30 @@
 import lib/number_format
 
-pub fn compact_below_thousand_test() {
+pub fn number_below_thousand_is_unchanged_test() {
   let result = number_format.compact(999)
 
   assert result == "999"
 }
 
-pub fn compact_thousands_test() {
+pub fn thousands_use_k_suffix_test() {
   let result = number_format.compact(52_300)
 
   assert result == "52.3k"
 }
 
-pub fn compact_millions_test() {
+pub fn millions_use_m_suffix_test() {
   let result = number_format.compact(1_234_567)
 
   assert result == "1.2M"
 }
 
-pub fn compact_without_tenth_test() {
+pub fn zero_tenth_is_omitted_test() {
   let result = number_format.compact(1000)
 
   assert result == "1k"
 }
 
-pub fn compact_truncates_test() {
+pub fn tenth_is_truncated_not_rounded_test() {
   let result = number_format.compact(999_999)
 
   assert result == "999.9k"

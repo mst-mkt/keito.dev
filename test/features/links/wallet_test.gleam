@@ -6,6 +6,7 @@ import gleam/javascript/promise.{type Promise}
 import gleam/json
 import gleam/list
 import gleam/option.{type Option, None, Some}
+import gleam/result
 import gleam/string
 import plinth/browser/crypto/subtle
 
@@ -29,7 +30,7 @@ type Pass {
   )
 }
 
-pub fn save_url_signature_test() {
+pub fn pass_is_signed_with_private_key_test() {
   use #(der, public_key) <- promise.await(generate_key())
   let private_key = pem("PRIVATE KEY", der, "\n")
 
@@ -51,7 +52,7 @@ pub fn save_url_signature_test() {
   assert verified == Ok(True)
 }
 
-pub fn save_url_object_test() {
+pub fn pass_shows_link_with_short_url_qr_code_test() {
   use #(der, _) <- promise.await(generate_key())
   let private_key = pem("PRIVATE KEY", der, "\n")
 
@@ -75,7 +76,7 @@ pub fn save_url_object_test() {
     )
 }
 
-pub fn save_url_long_url_fallback_test() {
+pub fn long_url_is_dropped_to_fit_save_url_limit_test() {
   use #(der, _) <- promise.await(generate_key())
   let private_key = pem("PRIVATE KEY", der, "\n")
   let prefix = "https://example.com/"
@@ -94,7 +95,7 @@ pub fn save_url_long_url_fallback_test() {
   assert pass(result).url == None
 }
 
-pub fn save_url_long_name_fallback_test() {
+pub fn destination_is_dropped_when_name_is_long_test() {
   use #(der, _) <- promise.await(generate_key())
   let private_key = pem("PRIVATE KEY", der, "\n")
   let prefix = "https://example.com/"
@@ -114,7 +115,7 @@ pub fn save_url_long_name_fallback_test() {
   assert pass(result).url == None
 }
 
-pub fn save_url_too_long_test() {
+pub fn pass_that_cannot_fit_is_rejected_test() {
   use #(der, _) <- promise.await(generate_key())
   let private_key = pem("PRIVATE KEY", der, "\n")
   let link =
@@ -134,21 +135,21 @@ pub fn save_url_too_long_test() {
   assert result == Error(wallet.TooLong)
 }
 
-pub fn save_url_crlf_key_test() {
+pub fn private_key_with_crlf_is_accepted_test() {
   use #(der, _) <- promise.await(generate_key())
   let private_key = pem("PRIVATE KEY", der, "\r\n")
 
-  use result <- promise.map(wallet.save_url(
+  use signed <- promise.map(wallet.save_url(
     issuer_id:,
     service_account:,
     private_key:,
     link: github,
   ))
 
-  let assert Ok(_) = result
+  assert result.is_ok(signed)
 }
 
-pub fn save_url_rsa_private_key_label_test() {
+pub fn pkcs1_private_key_is_rejected_test() {
   use #(der, _) <- promise.await(generate_key())
   let private_key = pem("RSA PRIVATE KEY", der, "\n")
 

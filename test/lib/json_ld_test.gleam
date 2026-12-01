@@ -41,7 +41,7 @@ fn render(nodes: List(json_ld.Node)) -> String {
   element.to_string(json_ld.script(nodes))
 }
 
-pub fn script_graph_test() {
+pub fn script_wraps_nodes_in_graph_test() {
   let nodes = [
     WebSite(
       id: "https://a.com/#website",
@@ -57,7 +57,7 @@ pub fn script_graph_test() {
     == "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"@id\":\"https://a.com/#website\",\"name\":\"A\",\"url\":\"https://a.com/\",\"author\":{\"@type\":\"Person\",\"@id\":\"https://a.com/#person\",\"name\":\"A\",\"url\":\"https://a.com/\"}}]}</script>"
 }
 
-pub fn script_escape_test() {
+pub fn content_cannot_close_script_element_test() {
   let nodes = [
     WebSite(
       id: "https://a.com/#website",
@@ -72,7 +72,7 @@ pub fn script_escape_test() {
   assert string.contains(result, "\"name\":\"\\u003c/script>\"")
 }
 
-pub fn script_description_test() {
+pub fn description_is_included_when_present_test() {
   let nodes = [blog_posting(Some("C"))]
 
   let result = render(nodes)
@@ -80,7 +80,7 @@ pub fn script_description_test() {
   assert string.contains(result, "\"description\":\"C\"")
 }
 
-pub fn script_without_description_test() {
+pub fn description_is_omitted_when_absent_test() {
   let nodes = [blog_posting(None)]
 
   let result = render(nodes)
@@ -88,7 +88,7 @@ pub fn script_without_description_test() {
   assert !string.contains(result, "\"description\"")
 }
 
-pub fn script_same_as_test() {
+pub fn same_as_is_included_when_present_test() {
   let nodes = [person(["https://b.com/a"])]
 
   let result = render(nodes)
@@ -96,7 +96,7 @@ pub fn script_same_as_test() {
   assert string.contains(result, "\"sameAs\":[\"https://b.com/a\"]")
 }
 
-pub fn script_without_same_as_test() {
+pub fn same_as_is_omitted_when_empty_test() {
   let nodes = [person([])]
 
   let result = render(nodes)
@@ -104,7 +104,7 @@ pub fn script_without_same_as_test() {
   assert !string.contains(result, "\"sameAs\"")
 }
 
-pub fn script_organization_test() {
+pub fn organizations_are_typed_test() {
   let nodes = [person([])]
 
   let result = render(nodes)

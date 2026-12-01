@@ -11,7 +11,7 @@ fn body(html: String) -> String {
   |> json.to_string
 }
 
-pub fn decoder_test() {
+pub fn player_uses_privacy_enhanced_domain_test() {
   let body =
     body(
       "<iframe width=\"200\" height=\"113\" src=\"https://www.youtube.com/embed/dQw4w9WgXcQ?start=30&feature=oembed\" allowfullscreen></iframe>",
@@ -26,7 +26,7 @@ pub fn decoder_test() {
     ))
 }
 
-pub fn decoder_without_iframe_test() {
+pub fn response_without_iframe_is_rejected_test() {
   let body = body("<p>Never Gonna Give You Up</p>")
 
   let decoded = json.parse(body, api.decoder())

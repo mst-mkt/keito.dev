@@ -43,7 +43,7 @@ fn heading(id: String) -> String {
   <> "</a></h2>"
 }
 
-pub fn embeds_test() {
+pub fn embeds_are_collected_from_nested_blocks_test() {
   let markdown =
     "<LinkCard url=\"https://example.com/a\" />\n\n> <LinkCard url=\"https://example.com/b\" />\n\n<LinkCard />\n"
 
@@ -53,7 +53,7 @@ pub fn embeds_test() {
     == [LinkCard("https://example.com/a"), LinkCard("https://example.com/b")]
 }
 
-pub fn sections_test() {
+pub fn sections_get_same_ids_as_headings_test() {
   let markdown = "## A\n\n### B\n\n> ## A\n\n## A\n"
 
   let sections = markdown.sections(markdown)
@@ -67,7 +67,7 @@ pub fn sections_test() {
     ]
 }
 
-pub fn render_duplicate_headings_test() {
+pub fn duplicate_headings_get_unique_ids_test() {
   let markdown = "## Heading\n\n## Heading\n"
 
   use html <- promise.map(render(markdown))
@@ -75,7 +75,7 @@ pub fn render_duplicate_headings_test() {
   assert html == heading("heading") <> heading("heading-1")
 }
 
-pub fn render_nested_duplicate_headings_test() {
+pub fn quoted_headings_share_id_numbering_test() {
   let markdown = "## Heading\n\n> ## Heading\n"
 
   use html <- promise.map(render(markdown))
@@ -87,7 +87,7 @@ pub fn render_nested_duplicate_headings_test() {
     <> "</blockquote>"
 }
 
-pub fn render_soft_break_between_wide_characters_test() {
+pub fn soft_break_between_japanese_is_removed_test() {
   let markdown = "あ\nい\n"
 
   use html <- promise.map(render(markdown))
@@ -95,7 +95,7 @@ pub fn render_soft_break_between_wide_characters_test() {
   assert html == "<p>あい</p>"
 }
 
-pub fn render_soft_break_after_punctuation_test() {
+pub fn soft_break_after_japanese_punctuation_is_removed_test() {
   let markdown = "あ。\na\n"
 
   use html <- promise.map(render(markdown))
@@ -103,7 +103,7 @@ pub fn render_soft_break_after_punctuation_test() {
   assert html == "<p>あ。a</p>"
 }
 
-pub fn render_soft_break_next_to_ascii_test() {
+pub fn soft_break_next_to_ascii_is_kept_test() {
   let markdown = "あ\na\n"
 
   use html <- promise.map(render(markdown))
@@ -111,7 +111,7 @@ pub fn render_soft_break_next_to_ascii_test() {
   assert html == "<p>あ\na</p>"
 }
 
-pub fn render_tight_list_test() {
+pub fn tight_list_items_have_no_paragraphs_test() {
   let markdown = "- a\n- b\n"
 
   use html <- promise.map(render(markdown))
@@ -119,7 +119,7 @@ pub fn render_tight_list_test() {
   assert html == "<ul><li>a</li><li>b</li></ul>"
 }
 
-pub fn render_loose_list_test() {
+pub fn loose_list_items_have_paragraphs_test() {
   let markdown = "- a\n\n- b\n"
 
   use html <- promise.map(render(markdown))
@@ -127,7 +127,7 @@ pub fn render_loose_list_test() {
   assert html == "<ul><li><p>a</p></li><li><p>b</p></li></ul>"
 }
 
-pub fn render_table_test() {
+pub fn table_is_scrollable_and_keeps_alignment_test() {
   let markdown = "| a |\n| :-: |\n| b |\n"
 
   use html <- promise.map(render(markdown))
@@ -136,7 +136,7 @@ pub fn render_table_test() {
     == "<div class=\"overflow-x-auto\" tabindex=\"0\"><table><thead><tr><th style=\"text-align:center;\">a</th></tr></thead><tbody><tr><td style=\"text-align:center;\">b</td></tr></tbody></table></div>"
 }
 
-pub fn render_code_block_title_test() {
+pub fn code_block_title_becomes_caption_test() {
   let markdown = "```ts title=\"index.ts\"\na\n```\n"
 
   use html <- promise.map(render(markdown))
@@ -145,7 +145,7 @@ pub fn render_code_block_title_test() {
     == "<figure><figcaption>index.ts</figcaption><pre class=\"overflow-x-auto\" tabindex=\"0\"><code>a</code></pre></figure>"
 }
 
-pub fn render_image_caption_test() {
+pub fn emphasis_after_image_becomes_caption_test() {
   let markdown = "![a](https://example.com/a.png)\n_b_\n"
 
   use html <- promise.map(render(markdown))
@@ -154,7 +154,7 @@ pub fn render_image_caption_test() {
     == "<figure><img alt=\"a\" loading=\"lazy\" src=\"https://example.com/a.png\"><figcaption>b</figcaption></figure>"
 }
 
-pub fn render_image_test() {
+pub fn image_reserves_size_and_offers_srcset_test() {
   let markdown = "![a](./a.webp)"
   let image = fn(_) {
     Image(
@@ -170,7 +170,7 @@ pub fn render_image_test() {
     == "<p><img alt=\"a\" height=\"9\" loading=\"lazy\" sizes=\"auto, (min-width: 45rem) 42rem, calc(100vw - 3rem)\" src=\"/blog/post/a.webp\" srcset=\"/a.webp 16w\" width=\"16\"></p>"
 }
 
-pub fn render_external_link_test() {
+pub fn external_link_opens_in_new_tab_test() {
   let markdown = "[a](https://example.com)\n"
   let icon = icons.arrow_up_right([attribute.aria_hidden(True)])
 
@@ -182,7 +182,7 @@ pub fn render_external_link_test() {
     <> "<span class=\"sr-only\"> (opens in a new tab)</span></a></p>"
 }
 
-pub fn render_internal_link_test() {
+pub fn internal_link_opens_in_same_tab_test() {
   let markdown = "[a](/b)\n"
 
   use html <- promise.map(render(markdown))
@@ -190,7 +190,7 @@ pub fn render_internal_link_test() {
   assert html == "<p><a href=\"/b\">a</a></p>"
 }
 
-pub fn render_embed_test() {
+pub fn embed_tag_is_rendered_as_embed_test() {
   let markdown = "<LinkCard url=\"https://example.com\" />\n"
 
   use html <- promise.map(render(markdown))
@@ -198,7 +198,7 @@ pub fn render_embed_test() {
   assert html == "<a href=\"https://example.com\"></a>"
 }
 
-pub fn render_multiline_embed_test() {
+pub fn multiline_embed_tag_is_rendered_as_embed_test() {
   let markdown = "<LinkCard\n  url=\"https://example.com\"\n/>\n"
 
   use html <- promise.map(render(markdown))
@@ -206,7 +206,7 @@ pub fn render_multiline_embed_test() {
   assert html == "<a href=\"https://example.com\"></a>"
 }
 
-pub fn render_embed_without_url_test() {
+pub fn invalid_embed_shows_error_test() {
   let markdown = "<LinkCard />\n"
 
   use html <- promise.map(render(markdown))
@@ -215,7 +215,7 @@ pub fn render_embed_without_url_test() {
     == "<p class=\"text-sm text-danger\">&lt;LinkCard&gt; requires a url attribute.</p>"
 }
 
-pub fn render_non_embed_html_test() {
+pub fn raw_html_block_shows_error_test() {
   let markdown = "<div>\n</div>\n"
 
   use html <- promise.map(render(markdown))
@@ -224,7 +224,7 @@ pub fn render_non_embed_html_test() {
     == "<p class=\"text-sm text-danger\">&lt;div&gt;\n&lt;/div&gt; is not an embed.</p>"
 }
 
-pub fn render_html_comment_test() {
+pub fn html_comments_are_dropped_test() {
   let markdown = "<!-- a -->\n\nb <!-- c -->\n"
 
   use html <- promise.map(render(markdown))
@@ -232,7 +232,7 @@ pub fn render_html_comment_test() {
   assert html == "<p>b </p>"
 }
 
-pub fn render_inline_html_test() {
+pub fn inline_html_is_escaped_test() {
   let markdown = "a <b>b</b>\n"
 
   use html <- promise.map(render(markdown))
@@ -240,7 +240,7 @@ pub fn render_inline_html_test() {
   assert html == "<p>a &lt;b&gt;b&lt;/b&gt;</p>"
 }
 
-pub fn render_footnote_test() {
+pub fn footnote_and_reference_link_to_each_other_test() {
   let markdown = "a[^1]\n\n[^1]: b\n"
   let back = icons.long_arrow_up_left([attribute.aria_hidden(True)])
 
@@ -252,13 +252,15 @@ pub fn render_footnote_test() {
     <> "</a></li></ol></section>"
 }
 
-pub fn replace_images_test() {
+pub fn replace_images_rewrites_only_listed_paths_test() {
   let markdown =
     "![a](./b.webp)\n![c](./d.webp \"e\")\n![f](https://example.com/g.webp)"
   let url = fn(path) {
     "https://example.com/post/" <> string.drop_start(path, 2)
   }
 
-  assert markdown.replace_images(markdown, ["./b.webp", "./d.webp"], url)
-    == "![a](https://example.com/post/b.webp)\n![c](https://example.com/post/d.webp \"e\")\n![f](https://example.com/g.webp)"
+  let replaced = markdown.replace_images(markdown, ["./b.webp"], url)
+
+  assert replaced
+    == "![a](https://example.com/post/b.webp)\n![c](./d.webp \"e\")\n![f](https://example.com/g.webp)"
 }

@@ -5,7 +5,7 @@ import features/blog/embed.{
 import features/blog/embed/components/github_permalink.{Range, WholeFile}
 import gleam/list
 
-pub fn from_tag_link_card_test() {
+pub fn link_card_accepts_any_http_url_test() {
   let url = "https://nuten.keito.dev/"
 
   let result = embed.from_tag("LinkCard", [#("url", url)])
@@ -13,7 +13,7 @@ pub fn from_tag_link_card_test() {
   assert result == Ok(LinkCard(url))
 }
 
-pub fn from_tag_non_http_url_test() {
+pub fn non_http_url_is_rejected_test() {
   let url = "ftp://keito.dev/"
 
   let result = embed.from_tag("LinkCard", [#("url", url)])
@@ -21,7 +21,7 @@ pub fn from_tag_non_http_url_test() {
   assert result == Error("<LinkCard> does not support ftp://keito.dev/.")
 }
 
-pub fn from_tag_github_repository_test() {
+pub fn github_repository_reads_owner_and_repo_test() {
   let url = "https://github.com/mst-mkt/nuten"
 
   let result = embed.from_tag("GitHubRepository", [#("url", url)])
@@ -29,7 +29,7 @@ pub fn from_tag_github_repository_test() {
   assert result == Ok(GitHubRepository(url:, owner: "mst-mkt", repo: "nuten"))
 }
 
-pub fn from_tag_github_repository_without_repo_test() {
+pub fn github_repository_requires_repo_path_test() {
   let url = "https://github.com/mst-mkt"
 
   let result = embed.from_tag("GitHubRepository", [#("url", url)])
@@ -38,7 +38,7 @@ pub fn from_tag_github_repository_without_repo_test() {
     == Error("<GitHubRepository> does not support https://github.com/mst-mkt.")
 }
 
-pub fn from_tag_tweet_test() {
+pub fn tweet_reads_status_id_test() {
   let url = "https://x.com/mst_mkt_/status/1"
 
   let result = embed.from_tag("Tweet", [#("url", url)])
@@ -46,7 +46,7 @@ pub fn from_tag_tweet_test() {
   assert result == Ok(Tweet(url:, id: "1"))
 }
 
-pub fn from_tag_tweet_on_twitter_test() {
+pub fn tweet_accepts_twitter_domain_test() {
   let url = "https://twitter.com/mst_mkt_/status/1"
 
   let result = embed.from_tag("Tweet", [#("url", url)])
@@ -54,7 +54,7 @@ pub fn from_tag_tweet_on_twitter_test() {
   assert result == Ok(Tweet(url:, id: "1"))
 }
 
-pub fn from_tag_speaker_deck_test() {
+pub fn speaker_deck_accepts_deck_url_test() {
   let url = "https://speakerdeck.com/speakerdeck/introduction-to-speakerdeck"
 
   let result = embed.from_tag("SpeakerDeck", [#("url", url)])
@@ -62,7 +62,7 @@ pub fn from_tag_speaker_deck_test() {
   assert result == Ok(SpeakerDeck(url))
 }
 
-pub fn from_tag_docswell_test() {
+pub fn docswell_accepts_slide_url_test() {
   let url = "https://www.docswell.com/s/gaspanik/5VJNN3-2026-10-21-154052"
 
   let result = embed.from_tag("Docswell", [#("url", url)])
@@ -70,7 +70,7 @@ pub fn from_tag_docswell_test() {
   assert result == Ok(Docswell(url))
 }
 
-pub fn from_tag_youtube_test() {
+pub fn youtube_accepts_video_urls_test() {
   let urls = [
     "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30",
     "https://youtube.com/watch?v=dQw4w9WgXcQ",
@@ -78,14 +78,13 @@ pub fn from_tag_youtube_test() {
     "https://youtu.be/dQw4w9WgXcQ",
   ]
 
-  list.each(urls, fn(url) {
-    let result = embed.from_tag("YouTube", [#("url", url)])
+  let results =
+    list.map(urls, fn(url) { embed.from_tag("YouTube", [#("url", url)]) })
 
-    assert result == Ok(YouTube(url))
-  })
+  assert results == list.map(urls, fn(url) { Ok(YouTube(url)) })
 }
 
-pub fn from_tag_youtube_channel_test() {
+pub fn youtube_channel_is_rejected_test() {
   let url = "https://www.youtube.com/@RickAstleyYT"
 
   let result = embed.from_tag("YouTube", [#("url", url)])
@@ -96,7 +95,7 @@ pub fn from_tag_youtube_channel_test() {
     )
 }
 
-pub fn from_tag_npm_package_test() {
+pub fn npm_package_reads_name_test() {
   let url = "https://www.npmjs.com/package/vite"
 
   let result = embed.from_tag("NpmPackage", [#("url", url)])
@@ -104,7 +103,7 @@ pub fn from_tag_npm_package_test() {
   assert result == Ok(NpmPackage(url:, name: "vite"))
 }
 
-pub fn from_tag_npm_package_scoped_test() {
+pub fn npm_package_reads_scoped_name_test() {
   let url = "https://www.npmjs.com/package/@mst-mkt/mixi2-application-sdk-ts"
 
   let result = embed.from_tag("NpmPackage", [#("url", url)])
@@ -113,19 +112,19 @@ pub fn from_tag_npm_package_scoped_test() {
     == Ok(NpmPackage(url:, name: "@mst-mkt/mixi2-application-sdk-ts"))
 }
 
-pub fn from_tag_without_url_test() {
+pub fn embed_requires_url_attribute_test() {
   let result = embed.from_tag("Tweet", [])
 
   assert result == Error("<Tweet> requires a url attribute.")
 }
 
-pub fn from_tag_unknown_tag_test() {
+pub fn unknown_tag_is_not_embed_test() {
   let result = embed.from_tag("Rabbit", [#("url", "https://example.com")])
 
   assert result == Error("<Rabbit> is not an embed.")
 }
 
-pub fn from_tag_uppercase_host_test() {
+pub fn host_is_case_insensitive_test() {
   let url = "https://GitHub.com/mst-mkt/nuten"
 
   let result = embed.from_tag("GitHubRepository", [#("url", url)])
@@ -133,7 +132,7 @@ pub fn from_tag_uppercase_host_test() {
   assert result == Ok(GitHubRepository(url:, owner: "mst-mkt", repo: "nuten"))
 }
 
-pub fn from_tag_github_permalink_test() {
+pub fn github_permalink_reads_line_range_test() {
   let url =
     "https://github.com/mst-mkt/keito.dev/blob/1a8a2db/src/server/router.gleam#L10-L20"
 
@@ -150,7 +149,7 @@ pub fn from_tag_github_permalink_test() {
     ))
 }
 
-pub fn from_tag_github_permalink_single_line_test() {
+pub fn single_line_permalink_is_one_line_range_test() {
   let url = "https://github.com/mst-mkt/keito.dev/blob/1a8a2db/gleam.toml#L5"
 
   let assert Ok(GitHubPermalink(lines:, ..)) =
@@ -159,7 +158,7 @@ pub fn from_tag_github_permalink_single_line_test() {
   assert lines == Range(5, 5)
 }
 
-pub fn from_tag_github_permalink_whole_file_test() {
+pub fn permalink_without_lines_embeds_whole_file_test() {
   let url = "https://github.com/mst-mkt/keito.dev/blob/1a8a2db/gleam.toml"
 
   let assert Ok(GitHubPermalink(lines:, ..)) =
@@ -168,7 +167,7 @@ pub fn from_tag_github_permalink_whole_file_test() {
   assert lines == WholeFile
 }
 
-pub fn from_tag_github_permalink_reversed_range_test() {
+pub fn reversed_line_range_is_rejected_test() {
   let url =
     "https://github.com/mst-mkt/keito.dev/blob/1a8a2db/gleam.toml#L20-L10"
 

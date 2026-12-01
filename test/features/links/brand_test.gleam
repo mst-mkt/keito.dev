@@ -1,6 +1,6 @@
 import features/links/brand.{GitHub}
 
-pub fn from_url_domain_test() {
+pub fn domain_is_recognized_test() {
   let url = "https://github.com/mst-mkt"
 
   let result = brand.from_url(url)
@@ -8,7 +8,7 @@ pub fn from_url_domain_test() {
   assert result == Ok(GitHub)
 }
 
-pub fn from_url_subdomain_test() {
+pub fn subdomain_is_recognized_test() {
   let url = "https://gist.github.com/mst-mkt"
 
   let result = brand.from_url(url)
@@ -16,7 +16,7 @@ pub fn from_url_subdomain_test() {
   assert result == Ok(GitHub)
 }
 
-pub fn from_url_host_case_test() {
+pub fn host_is_case_insensitive_test() {
   let url = "https://GitHub.com/mst-mkt"
 
   let result = brand.from_url(url)
@@ -24,7 +24,7 @@ pub fn from_url_host_case_test() {
   assert result == Ok(GitHub)
 }
 
-pub fn from_url_shared_suffix_test() {
+pub fn domain_with_shared_suffix_is_not_recognized_test() {
   let url = "https://notgithub.com"
 
   let result = brand.from_url(url)

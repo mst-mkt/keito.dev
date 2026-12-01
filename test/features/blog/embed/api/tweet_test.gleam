@@ -65,19 +65,19 @@ fn variant(content_type: String, bitrate: Int, url: String) -> Json {
   ])
 }
 
-pub fn decoder_avatar_test() {
+pub fn avatar_uses_larger_image_test() {
   let assert Ok(Tweet(avatar:, ..)) = decode([])
 
   assert avatar == "https://pbs.twimg.com/profile_images/1/avatar_bigger.png"
 }
 
-pub fn decoder_date_test() {
+pub fn date_is_reduced_to_day_test() {
   let assert Ok(Tweet(date:, ..)) = decode([])
 
   assert date == "2026-11-04"
 }
 
-pub fn decoder_html_entity_test() {
+pub fn html_entities_in_text_are_decoded_test() {
   let fields = text("a &lt;b&gt;", 11)
 
   let assert Ok(Tweet(text:, ..)) = decode(fields)
@@ -85,7 +85,7 @@ pub fn decoder_html_entity_test() {
   assert text == [Text("a <b>")]
 }
 
-pub fn decoder_text_range_end_test() {
+pub fn text_after_display_range_is_hidden_test() {
   let fields = text("text https://t.co/media", 4)
 
   let assert Ok(Tweet(text:, ..)) = decode(fields)
@@ -93,7 +93,7 @@ pub fn decoder_text_range_end_test() {
   assert text == [Text("text")]
 }
 
-pub fn decoder_text_range_start_test() {
+pub fn reply_mentions_before_display_range_are_hidden_test() {
   let fields = [
     #(
       "entities",
@@ -115,7 +115,7 @@ pub fn decoder_text_range_start_test() {
   assert text == [Text("text")]
 }
 
-pub fn decoder_url_entity_test() {
+pub fn shortened_url_is_shown_expanded_test() {
   let fields = [
     #(
       "entities",
@@ -139,7 +139,7 @@ pub fn decoder_url_entity_test() {
   assert text == [Text("text "), Link("example.com", "https://example.com")]
 }
 
-pub fn decoder_mention_test() {
+pub fn mention_links_to_user_test() {
   let fields = [
     #(
       "entities",
@@ -160,7 +160,7 @@ pub fn decoder_mention_test() {
   assert text == [Link("@mst_mkt_", "https://x.com/mst_mkt_")]
 }
 
-pub fn decoder_hashtag_test() {
+pub fn hashtag_links_to_hashtag_page_test() {
   let fields = [
     #(
       "entities",
@@ -181,7 +181,7 @@ pub fn decoder_hashtag_test() {
   assert text == [Link("#nushell", "https://x.com/hashtag/nushell")]
 }
 
-pub fn decoder_codepoint_indices_test() {
+pub fn entity_indices_count_codepoints_test() {
   let fields = [
     #(
       "entities",
@@ -202,7 +202,7 @@ pub fn decoder_codepoint_indices_test() {
   assert text == [Text("🍣 "), Link("#nushell", "https://x.com/hashtag/nushell")]
 }
 
-pub fn decoder_entity_order_test() {
+pub fn entities_are_placed_by_position_test() {
   let fields = [
     #(
       "entities",
@@ -237,7 +237,7 @@ pub fn decoder_entity_order_test() {
     ]
 }
 
-pub fn decoder_entity_outside_range_test() {
+pub fn entity_outside_display_range_is_hidden_test() {
   let fields = [
     #(
       "entities",
@@ -261,7 +261,7 @@ pub fn decoder_entity_outside_range_test() {
   assert text == [Text("text")]
 }
 
-pub fn decoder_photo_test() {
+pub fn photo_keeps_alt_text_test() {
   let fields = [
     #(
       "mediaDetails",
@@ -284,7 +284,7 @@ pub fn decoder_photo_test() {
     ]
 }
 
-pub fn decoder_video_test() {
+pub fn video_uses_highest_bitrate_mp4_test() {
   let variants =
     json.preprocessed_array([
       variant("application/x-mpegURL", 0, "https://video.twimg.com/1.m3u8"),
@@ -316,7 +316,7 @@ pub fn decoder_video_test() {
     ]
 }
 
-pub fn decoder_gif_test() {
+pub fn animated_gif_is_marked_as_gif_test() {
   let variants =
     json.preprocessed_array([
       variant("video/mp4", 0, "https://video.twimg.com/1.mp4"),
@@ -337,7 +337,7 @@ pub fn decoder_gif_test() {
   assert gif == True
 }
 
-pub fn decoder_unknown_media_test() {
+pub fn unknown_media_is_skipped_test() {
   let fields = [
     #("mediaDetails", json.preprocessed_array([medium("unknown", [])])),
   ]
@@ -347,7 +347,7 @@ pub fn decoder_unknown_media_test() {
   assert media == []
 }
 
-pub fn decoder_without_media_test() {
+pub fn tweet_without_media_has_none_test() {
   let assert Ok(Tweet(media:, ..)) = decode([])
 
   assert media == []

@@ -1,11 +1,11 @@
 import features/uuid/uuid
 
-pub fn text_test() {
+pub fn text_lists_fields_as_headers_test() {
   let page_url = "https://keito.dev/a6920af8-2f39-417b-b112-ced60f6d4ba7"
 
-  let result = uuid.text(page_url)
+  let text = uuid.text(page_url)
 
-  assert result
+  assert text
     == "UUID: a6920af8-2f39-417b-b112-ced60f6d4ba7\n"
     <> "Version: 4\n"
     <> "Owned-By: mst-mkt (Twitter: @mst_mkt_)\n"
@@ -15,7 +15,7 @@ pub fn text_test() {
     <> "Page: https://keito.dev/a6920af8-2f39-417b-b112-ced60f6d4ba7\n"
 }
 
-pub fn is_host_uuid_subdomain_test() {
+pub fn uuid_subdomain_is_uuid_host_test() {
   let host = "uuid.keito.dev"
 
   let result = uuid.is_host(host)
@@ -23,7 +23,7 @@ pub fn is_host_uuid_subdomain_test() {
   assert result
 }
 
-pub fn is_host_value_subdomain_test() {
+pub fn value_subdomain_is_uuid_host_test() {
   let host = "a6920af8-2f39-417b-b112-ced60f6d4ba7.keito.dev"
 
   let result = uuid.is_host(host)
@@ -31,7 +31,7 @@ pub fn is_host_value_subdomain_test() {
   assert result
 }
 
-pub fn is_host_apex_test() {
+pub fn apex_domain_is_not_uuid_host_test() {
   let host = "keito.dev"
 
   let result = uuid.is_host(host)

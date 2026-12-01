@@ -13,7 +13,7 @@ fn body(html: String) -> String {
   |> json.to_string
 }
 
-pub fn decoder_test() {
+pub fn player_url_is_taken_from_iframe_test() {
   let body =
     body(
       "<iframe class=\"speakerdeck-iframe\" src=\"https://speakerdeck.com/player/50021f75cf1db900020005e7\" width=\"710\" height=\"532\"></iframe>",
@@ -30,7 +30,7 @@ pub fn decoder_test() {
     ))
 }
 
-pub fn decoder_without_iframe_test() {
+pub fn response_without_iframe_is_rejected_test() {
   let body = body("<p>Introduction to SpeakerDeck</p>")
 
   let decoded = json.parse(body, api.decoder())

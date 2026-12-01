@@ -1,7 +1,7 @@
 import gleam/string
 import lib/terminal
 
-pub fn document_test() {
+pub fn document_indents_and_separates_sections_test() {
   let sections = [["a", "b"], ["c"]]
 
   let result = terminal.document(sections)
@@ -9,7 +9,7 @@ pub fn document_test() {
   assert result == "\n  a\n  b\n\n  c\n\n"
 }
 
-pub fn document_blank_line_test() {
+pub fn document_keeps_blank_lines_unindented_test() {
   let sections = [["a", "", "b"]]
 
   let result = terminal.document(sections)
@@ -17,7 +17,7 @@ pub fn document_blank_line_test() {
   assert result == "\n  a\n\n  b\n\n"
 }
 
-pub fn document_empty_sections_test() {
+pub fn empty_sections_are_skipped_test() {
   let sections = [["a"], [], ["b"]]
 
   let result = terminal.document(sections)
@@ -25,7 +25,7 @@ pub fn document_empty_sections_test() {
   assert result == "\n  a\n\n  b\n\n"
 }
 
-pub fn paragraph_test() {
+pub fn paragraph_wraps_each_line_test() {
   let word = string.repeat("a", terminal.columns / 2)
   let lines = ["a", word <> " " <> word <> " b"]
 
@@ -34,7 +34,7 @@ pub fn paragraph_test() {
   assert result == ["a", word <> " " <> word, "b"]
 }
 
-pub fn wrap_test() {
+pub fn wrap_breaks_at_column_limit_test() {
   let word = string.repeat("a", terminal.columns / 2)
   let text = word <> " " <> word <> " b"
 
@@ -43,7 +43,7 @@ pub fn wrap_test() {
   assert result == [word <> " " <> word, "b"]
 }
 
-pub fn wrap_escape_sequences_test() {
+pub fn escape_sequences_do_not_count_toward_width_test() {
   let url = "https://example.com/" <> string.repeat("a", terminal.columns)
   let text = "a " <> terminal.link("b", url)
 
@@ -52,7 +52,7 @@ pub fn wrap_escape_sequences_test() {
   assert result == [text]
 }
 
-pub fn table_test() {
+pub fn table_aligns_columns_test() {
   let rows = [["a", "bb", "c"], ["ccc", "d", "e"]]
 
   let result = terminal.table(rows)
@@ -60,7 +60,7 @@ pub fn table_test() {
   assert result == ["a     bb   c", "ccc   d    e"]
 }
 
-pub fn table_uneven_rows_test() {
+pub fn table_allows_uneven_rows_test() {
   let rows = [["a", "b", "c"], ["dd"]]
 
   let result = terminal.table(rows)
@@ -68,7 +68,7 @@ pub fn table_uneven_rows_test() {
   assert result == ["a    b   c", "dd"]
 }
 
-pub fn table_escape_sequences_test() {
+pub fn table_ignores_escape_sequences_for_width_test() {
   let styled = terminal.bold(terminal.link("a", "https://example.com"))
   let rows = [[styled, "x"], ["abc", "y"]]
 
@@ -77,7 +77,7 @@ pub fn table_escape_sequences_test() {
   assert result == [styled <> "     x", "abc   y"]
 }
 
-pub fn table_bel_terminated_osc_test() {
+pub fn table_ignores_bel_terminated_links_for_width_test() {
   let link = "\u{001b}]8;;https://example.com\u{0007}a\u{001b}]8;;\u{0007}"
   let rows = [[link, "x"], ["abc", "y"]]
 
@@ -86,7 +86,7 @@ pub fn table_bel_terminated_osc_test() {
   assert result == [link <> "     x", "abc   y"]
 }
 
-pub fn table_wide_characters_test() {
+pub fn table_counts_wide_characters_as_two_columns_test() {
   let rows = [["あい", "x"], ["abcde", "y"]]
 
   let result = terminal.table(rows)
@@ -94,7 +94,7 @@ pub fn table_wide_characters_test() {
   assert result == ["あい    x", "abcde   y"]
 }
 
-pub fn table_zero_width_characters_test() {
+pub fn table_ignores_combining_characters_for_width_test() {
   let rows = [["e\u{0301}", "x"], ["ab", "y"]]
 
   let result = terminal.table(rows)
@@ -102,7 +102,7 @@ pub fn table_zero_width_characters_test() {
   assert result == ["e\u{0301}    x", "ab   y"]
 }
 
-pub fn beside_test() {
+pub fn beside_aligns_right_column_after_left_test() {
   let left = ["ab", "abcd"]
   let right = ["", "x", "y"]
 
@@ -111,7 +111,7 @@ pub fn beside_test() {
   assert result == ["ab", "abcd   x", "       y"]
 }
 
-pub fn leader_test() {
+pub fn leader_fills_line_with_dashes_test() {
   let dashes = string.repeat("-", terminal.columns - 5)
 
   let result = terminal.leader("ab", "c")
@@ -119,7 +119,7 @@ pub fn leader_test() {
   assert result == "ab " <> terminal.dim(dashes) <> " c"
 }
 
-pub fn leader_overflow_test() {
+pub fn leader_keeps_at_least_one_dash_test() {
   let left = string.repeat("a", terminal.columns)
 
   let result = terminal.leader(left, "b")

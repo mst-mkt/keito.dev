@@ -3,7 +3,7 @@ import gleam/json
 import lustre/element
 import lustre/element/html
 
-pub fn decoder_test() {
+pub fn decoder_converts_shiki_styles_to_css_properties_test() {
   let body =
     json.preprocessed_array([
       json.preprocessed_array([
@@ -37,7 +37,7 @@ pub fn decoder_test() {
     ])
 }
 
-pub fn view_test() {
+pub fn view_joins_lines_with_newlines_test() {
   let lines = [
     [
       Token("const", [#("color", "light-dark(#D73A49, #F97583)")]),
@@ -52,7 +52,7 @@ pub fn view_test() {
     == "<code><span style=\"color:light-dark(#D73A49, #F97583);\">const</span> a\nb</code>"
 }
 
-pub fn plain_test() {
+pub fn plain_keeps_empty_lines_test() {
   let code = "a\n\nb"
 
   let lines = highlight.plain(code)
