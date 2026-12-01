@@ -1,7 +1,7 @@
 import client
-import pages/story_client
+import dev/story/viewer_client
 
 pub fn main() -> Nil {
   client.main()
-  story_client.enhance()
+  viewer_client.enhance()
 }

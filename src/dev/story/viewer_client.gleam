@@ -1,10 +1,10 @@
+import dev/story/viewer
 import gleam/float
 import gleam/javascript/array
 import gleam/list
 import gleam/option.{Some}
 import gleam/result
 import gleam/string
-import lib/story
 import plinth/browser/document
 import plinth/browser/element.{type Element}
 import plinth/browser/web_storage.{type Storage}
@@ -15,7 +15,7 @@ const open_key = "story-nav-open"
 
 pub fn enhance() -> Nil {
   let _ = {
-    use nav <- result.try(document.get_element_by_id(story.nav_id))
+    use nav <- result.try(document.get_element_by_id(viewer.nav_id))
     use storage <- result.map(
       web_storage.session() |> result.replace_error(Nil),
     )

@@ -1,54 +1,32 @@
 import components/icons
-import gleam/http.{Get}
-import gleam/http/request
+import dev/story/page.{type Module, type Page, Canvas, Docs, Show}
 import gleam/int
-import gleam/javascript/array.{type Array}
-import gleam/javascript/promise
 import gleam/list
+import gleam/option.{type Option, None, Some}
 import gleam/result
 import gleam/string
 import gleam/uri
-import layouts/base
 import lib/cn.{cn}
-import lib/story.{type Module, type Route, type Story, Canvas, Docs, Show}
+import lib/story.{type Story}
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
-import server/context.{type Context}
-import server/failure.{NotFound}
-import server/respond
-import server/route
 
-const viewport_param = "viewport"
+@external(javascript, "url:/styles/style.css", "default")
+fn stylesheet_url() -> String
 
-const default_viewport = #("fit", 0)
+pub const nav_id = "story-nav"
 
 const viewports = [
-  default_viewport,
   #("desktop", 1440),
   #("tablet", 768),
   #("mobile", 390),
 ]
 
-const scheme_param = "scheme"
-
-const default_scheme = "system"
-
-const schemes = [default_scheme, "light", "dark"]
-
-const global_params = [viewport_param, scheme_param]
-
-const focus_ring =
-  "outline-0 outline-fg/25 outline-solid focus-visible:outline-3"
-
-const control_class = [
-  "bg-control hover:bg-control-hover",
-  focus_ring,
-  "transition-[background-color,outline-width] duration-100 ease-out",
-]
+const schemes = ["light", "dark"]
 
 type Globals {
-  Globals(viewport: #(String, Int), scheme: String)
+  Globals(viewport: Option(#(String, Int)), scheme: Option(String))
 }
 
 type NavModule {
@@ -60,29 +38,9 @@ type NavModule {
   )
 }
 
-@external(javascript, "virtual:stories", "modules")
-fn story_modules() -> Array(Module)
-
-pub fn route() -> route.Route(Context, List(String)) {
-  route.new()
-  |> route.on(Get, fn(context: Context, segments) {
-    let modules = array.to_list(story_modules())
-    let query = request.get_query(context.request) |> result.unwrap([])
-
-    promise.resolve(case segments, modules, story.resolve(modules, segments) {
-      _, [], _ -> Error(NotFound)
-      [], [#(module, _), ..], _ ->
-        Ok(respond.redirect(302, to: story.docs_path(module)))
-      _, _, Ok(resolved) ->
-        Ok(respond.content(200, respond.Html(view(modules, resolved, query))))
-      _, _, Error(Nil) -> Ok(respond.redirect(302, to: "/story"))
-    })
-  })
-}
-
-fn view(
+pub fn view(
   modules: List(Module),
-  resolved: Route,
+  resolved: Page,
   query: List(#(String, String)),
 ) -> Element(Nil) {
   let globals = parse_globals(query)
@@ -91,21 +49,21 @@ fn view(
 
   case resolved {
     Docs(module:, stories:) ->
-      base.shell(module, head: [], body: [
+      document(module, [], [
         view_layout(
           modules,
           module,
-          story.docs_path(module),
+          page.docs_path(module),
           carry,
           view_docs(module, stories, globals, carry),
         ),
       ])
     Show(module:, story: entry) ->
-      base.shell(module <> "/" <> story.name(entry), head: [], body: [
+      document(module <> "/" <> story.name(entry), [], [
         view_layout(
           modules,
           module,
-          story.path(module, entry),
+          page.story_path(module, entry),
           carry,
           view_story(module, entry, query, globals, carry),
         ),
@@ -113,14 +71,14 @@ fn view(
     Canvas(story: entry) -> {
       let #(element, _) = story.run(entry, query)
 
-      let head = case globals.scheme == default_scheme {
-        True -> []
-        False -> [
-          html.style([], ":root { color-scheme: " <> globals.scheme <> "; }"),
+      let head = case globals.scheme {
+        Some(scheme) -> [
+          html.style([], ":root { color-scheme: " <> scheme <> "; }"),
         ]
+        None -> []
       }
 
-      base.shell(story.name(entry), head:, body: [
+      document(story.name(entry), head, [
         html.main([attribute.class("p-8")], [element]),
       ])
     }
@@ -129,30 +87,30 @@ fn view(
 
 fn parse_globals(query: List(#(String, String))) -> Globals {
   let viewport =
-    list.key_find(query, viewport_param)
+    list.key_find(query, "viewport")
     |> result.try(fn(name) {
       list.find(viewports, fn(viewport) { viewport.0 == name })
     })
-    |> result.unwrap(default_viewport)
+    |> option.from_result
   let scheme =
-    list.key_find(query, scheme_param)
+    list.key_find(query, "scheme")
     |> result.try(fn(name) { list.find(schemes, fn(scheme) { scheme == name }) })
-    |> result.unwrap(default_scheme)
+    |> option.from_result
 
   Globals(viewport:, scheme:)
 }
 
 fn viewport_params(globals: Globals) -> List(#(String, String)) {
-  case globals.viewport == default_viewport {
-    True -> []
-    False -> [#(viewport_param, globals.viewport.0)]
+  case globals.viewport {
+    Some(#(name, _)) -> [#("viewport", name)]
+    None -> []
   }
 }
 
 fn scheme_params(globals: Globals) -> List(#(String, String)) {
-  case globals.scheme == default_scheme {
-    True -> []
-    False -> [#(scheme_param, globals.scheme)]
+  case globals.scheme {
+    Some(scheme) -> [#("scheme", scheme)]
+    None -> []
   }
 }
 
@@ -164,9 +122,9 @@ fn to_query(params: List(#(String, String))) -> String {
 }
 
 fn color_scheme(globals: Globals) -> Attribute(Nil) {
-  case globals.scheme == default_scheme {
-    True -> attribute.none()
-    False -> attribute.style("color-scheme", globals.scheme)
+  case globals.scheme {
+    Some(scheme) -> attribute.style("color-scheme", scheme)
+    None -> attribute.none()
   }
 }
 
@@ -196,7 +154,7 @@ fn view_docs(
         html.div([attribute.class("grid gap-y-10 p-8")], [
           html.h1([attribute.class("text-2xl font-bold")], [html.text(module)]),
           ..list.map(stories, fn(entry) {
-            let path = story.path(module, entry)
+            let path = page.story_path(module, entry)
 
             html.section([attribute.class("grid max-w-3xl gap-y-3")], [
               html.h2([], [
@@ -204,7 +162,10 @@ fn view_docs(
                   [
                     attribute.href(path <> carry),
                     attribute.class(
-                      cn(["rounded-xs font-medium hover:underline", focus_ring]),
+                      cn([
+                        "rounded-xs font-medium hover:underline",
+                        "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
+                      ]),
                     ),
                   ],
                   [html.text(story.name(entry))],
@@ -248,10 +209,12 @@ fn view_story(
   globals: Globals,
   carry: String,
 ) -> List(Element(Nil)) {
-  let path = story.path(module, entry)
+  let path = page.story_path(module, entry)
   let #(_, controls) = story.run(entry, query)
   let story_query =
-    list.filter(query, fn(param) { !list.contains(global_params, param.0) })
+    list.filter(query, fn(param) {
+      !list.contains(["viewport", "scheme"], param.0)
+    })
   let canvas =
     path
     <> "/canvas"
@@ -274,11 +237,11 @@ fn view_story(
             [
               html.a(
                 [
-                  attribute.href(story.docs_path(module) <> carry),
+                  attribute.href(page.docs_path(module) <> carry),
                   attribute.class(
                     cn([
                       "min-w-0 truncate rounded-xs hover:text-fg hover:underline",
-                      focus_ring,
+                      "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
                     ]),
                   ),
                 ],
@@ -300,7 +263,7 @@ fn view_story(
               attribute.class(
                 cn([
                   "ml-auto inline-flex shrink-0 items-center gap-x-1 rounded-xs text-subtle hover:text-fg",
-                  focus_ring,
+                  "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
                 ]),
               ),
             ],
@@ -325,9 +288,9 @@ fn view_story(
             attribute.src(canvas),
             color_scheme(globals),
             attribute.title(story.name(entry)),
-            attribute.style("width", case globals.viewport.1 {
-              0 -> "100%"
-              width -> int.to_string(width) <> "px"
+            attribute.style("width", case globals.viewport {
+              Some(#(_, width)) -> int.to_string(width) <> "px"
+              None -> "100%"
             }),
             attribute.class(
               "mx-auto shrink-0 rounded-lg border border-border bg-bg",
@@ -353,11 +316,17 @@ fn view_story(
       [
         html.div([attribute.class("grid gap-y-6 border-b border-border pb-6")], [
           view_select(
-            viewport_param,
-            globals.viewport.0,
-            list.map(viewports, fn(viewport) { viewport.0 }),
+            "viewport",
+            case globals.viewport {
+              Some(#(name, _)) -> name
+              None -> "fit"
+            },
+            ["fit", ..list.map(viewports, fn(viewport) { viewport.0 })],
           ),
-          view_select(scheme_param, globals.scheme, schemes),
+          view_select("scheme", option.unwrap(globals.scheme, "system"), [
+            "system",
+            ..schemes
+          ]),
         ]),
         ..list.map(controls, view_control)
       ],
@@ -378,7 +347,7 @@ fn view_sidebar(
 
   html.nav(
     [
-      attribute.id(story.nav_id),
+      attribute.id(nav_id),
       attribute.aria_label("Stories"),
       attribute.class(
         cn([
@@ -420,7 +389,7 @@ fn view_nav_module(
   current_path: String,
   carry: String,
 ) -> Element(Nil) {
-  let docs_path = story.docs_path(nav_module.name)
+  let docs_path = page.docs_path(nav_module.name)
 
   html.li([], [
     html.details(
@@ -437,7 +406,7 @@ fn view_nav_module(
                 "flex cursor-pointer list-none items-center rounded-md pl-1.5",
                 "[&::-webkit-details-marker]:hidden",
                 "hover:bg-control-hover has-aria-[current=page]:bg-control",
-                focus_ring,
+                "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
               ]),
             ),
           ],
@@ -455,7 +424,7 @@ fn view_nav_module(
                 attribute.class(
                   cn([
                     "flex-1 rounded-md py-1 pr-1.5 pl-1 font-medium",
-                    focus_ring,
+                    "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
                   ]),
                 ),
               ],
@@ -468,7 +437,7 @@ fn view_nav_module(
             attribute.class("ml-3 grid gap-y-0.5 border-l border-border pl-3"),
           ],
           list.map(nav_module.stories, fn(entry) {
-            let path = story.path(nav_module.name, entry)
+            let path = page.story_path(nav_module.name, entry)
 
             html.li([], [
               html.a(
@@ -480,7 +449,7 @@ fn view_nav_module(
                       "block rounded-md px-1.5 py-1 text-muted",
                       "hover:bg-control-hover hover:text-fg",
                       "aria-[current=page]:bg-control aria-[current=page]:font-medium aria-[current=page]:text-fg",
-                      focus_ring,
+                      "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
                     ]),
                   ),
                 ],
@@ -525,7 +494,14 @@ fn view_control(control: story.Control) -> Element(Nil) {
           attribute.id(name),
           attribute.name(name),
           attribute.value(value),
-          attribute.class(cn(["h-9 rounded-md px-3", ..control_class])),
+          attribute.class(
+            cn([
+              "h-9 rounded-md px-3",
+              "bg-control hover:bg-control-hover",
+              "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
+              "transition-[background-color,outline-width] duration-100 ease-out",
+            ]),
+          ),
         ]),
       ])
     story.Number(name:, value:) ->
@@ -535,7 +511,14 @@ fn view_control(control: story.Control) -> Element(Nil) {
           attribute.id(name),
           attribute.name(name),
           attribute.value(int.to_string(value)),
-          attribute.class(cn(["h-9 rounded-md px-3", ..control_class])),
+          attribute.class(
+            cn([
+              "h-9 rounded-md px-3",
+              "bg-control hover:bg-control-hover",
+              "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
+              "transition-[background-color,outline-width] duration-100 ease-out",
+            ]),
+          ),
         ]),
       ])
     story.Bool(name:, value:) ->
@@ -567,7 +550,14 @@ fn view_select(
       [
         attribute.id(name),
         attribute.name(name),
-        attribute.class(cn(["h-9 rounded-md px-2", ..control_class])),
+        attribute.class(
+          cn([
+            "h-9 rounded-md px-2",
+            "bg-control hover:bg-control-hover",
+            "outline-0 outline-fg/25 outline-solid focus-visible:outline-3",
+            "transition-[background-color,outline-width] duration-100 ease-out",
+          ]),
+        ),
       ],
       list.map(options, fn(option) {
         html.option(
@@ -585,5 +575,37 @@ fn view_field(name: String, input: List(Element(Nil))) -> Element(Nil) {
       html.text(name),
     ]),
     ..input
+  ])
+}
+
+fn document(
+  title: String,
+  head: List(Element(Nil)),
+  body: List(Element(Nil)),
+) -> Element(Nil) {
+  html.html([attribute.lang("en")], [
+    html.head([], [
+      html.meta([attribute.charset("utf-8")]),
+      html.meta([
+        attribute.name("viewport"),
+        attribute.content("width=device-width, initial-scale=1"),
+      ]),
+      html.meta([
+        attribute.name("color-scheme"),
+        attribute.content("light dark"),
+      ]),
+      html.title([], title),
+      html.link([attribute.rel("stylesheet"), attribute.href(stylesheet_url())]),
+      html.script(
+        [
+          attribute.type_("module"),
+          attribute.src("/assets/client.js"),
+          attribute.attribute("blocking", "render"),
+        ],
+        "",
+      ),
+      ..head
+    ]),
+    html.body([], body),
   ])
 }

@@ -1,16 +1,7 @@
 import gleam/list
 import gleam/option.{None, Some}
-import lib/story.{Bool, Canvas, Docs, Number, Select, Show, Text}
+import lib/story.{Bool, Number, Select, Text}
 import lustre/element
-
-fn modules() -> List(story.Module) {
-  [
-    #("components/button", [
-      story.new("primary", story.render(element.none())),
-      story.new("ghost", story.render(element.none())),
-    ]),
-  ]
-}
 
 fn controls_story() -> story.Story {
   story.new("controls", {
@@ -35,43 +26,6 @@ fn values_story() -> story.Story {
 
     story.render(element.none())
   })
-}
-
-pub fn resolve_docs_test() {
-  let segments = ["components", "button"]
-
-  let result = story.resolve(modules(), segments)
-
-  let assert Ok(Docs(module:, stories:)) = result
-  assert module == "components/button"
-  assert list.map(stories, story.name) == ["primary", "ghost"]
-}
-
-pub fn resolve_show_test() {
-  let segments = ["components", "button", "ghost"]
-
-  let result = story.resolve(modules(), segments)
-
-  let assert Ok(Show(module:, story: found)) = result
-  assert module == "components/button"
-  assert story.name(found) == "ghost"
-}
-
-pub fn resolve_canvas_test() {
-  let segments = ["components", "button", "ghost", "canvas"]
-
-  let result = story.resolve(modules(), segments)
-
-  let assert Ok(Canvas(story: found)) = result
-  assert story.name(found) == "ghost"
-}
-
-pub fn resolve_unknown_story_test() {
-  let segments = ["components", "button", "danger"]
-
-  let result = story.resolve(modules(), segments)
-
-  assert result == Error(Nil)
 }
 
 pub fn run_defaults_test() {
