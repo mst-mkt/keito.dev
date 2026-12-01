@@ -20,7 +20,6 @@ import layouts/base
 import lib/cn.{cn}
 import lib/date
 import lib/json_ld
-import lib/ogp
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
@@ -80,9 +79,22 @@ fn view(
   let sections =
     list.filter(article.sections, fn(section) { section.level <= 3 })
   let og_image = base.origin <> post.og_image_path(entry.slug)
-  base.document(
-    entry.title,
-    og_image:,
+  base.Document(
+    title: entry.title,
+    open_graph: [
+      #("og:type", "article"),
+      #("og:image", og_image),
+      #("og:url", base.origin <> post.page_path(entry.slug)),
+      #("article:published_time", date.to_string(entry.published_at)),
+      ..option.values([
+        option.map(entry.updated_at, fn(updated_at) {
+          #("article:modified_time", date.to_string(updated_at))
+        }),
+        option.map(entry.description, fn(description) {
+          #("og:description", description)
+        }),
+      ])
+    ],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -108,7 +120,7 @@ fn view(
       ),
     ],
     right: view_contents(sections),
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link("Post list", post.list_path, icons.list),
       ..case sections {
@@ -121,9 +133,12 @@ fn view(
           ),
         ]
       }
-    ],
+    ]),
     head: [
-      base.canonical(post.page_path(entry.slug)),
+      html.link([
+        attribute.rel("canonical"),
+        attribute.href(base.origin <> post.page_path(entry.slug)),
+      ]),
       feed.link(),
       html.link([
         attribute.rel("alternate"),
@@ -136,25 +151,15 @@ fn view(
       ]),
       ..view_meta(entry, og_image)
     ],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }
 
 fn view_meta(entry: Post, og_image: String) -> List(Element(Nil)) {
   option.values([
-    Some(ogp.property("og:type", "article")),
-    Some(ogp.property("og:url", base.origin <> post.page_path(entry.slug))),
-    Some(ogp.property(
-      "article:published_time",
-      date.to_string(entry.published_at),
-    )),
-    option.map(entry.updated_at, fn(updated_at) {
-      ogp.property("article:modified_time", date.to_string(updated_at))
-    }),
     option.map(entry.description, fn(description) {
       html.meta([attribute.name("description"), attribute.content(description)])
     }),
-    option.map(entry.description, ogp.property("og:description", _)),
     Some(
       json_ld.script([
         json_ld.BlogPosting(

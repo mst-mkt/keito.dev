@@ -14,7 +14,6 @@ import hinoto/body.{type Body}
 import layouts/base
 import lib/cn.{cn}
 import lib/md
-import lib/ogp
 import lib/terminal
 import lustre/attribute
 import lustre/element.{type Element}
@@ -66,9 +65,9 @@ fn text_view(links: List(Link)) -> String {
 }
 
 fn view(context: Context, links: List(Link)) -> Element(Nil) {
-  base.document(
-    "Links",
-    og_image: base.og_image,
+  base.Document(
+    title: "Links",
+    open_graph: [],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -96,13 +95,18 @@ fn view(context: Context, links: List(Link)) -> Element(Nil) {
         Item("Add link", link.new_path, icons.plus),
       ]),
     ],
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link("Add link", link.new_path, icons.plus),
+    ]),
+    head: [
+      html.link([
+        attribute.rel("canonical"),
+        attribute.href(base.origin <> link.list_path),
+      ]),
     ],
-    head: [base.canonical(link.list_path), ogp.property("og:type", "website")],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }
 
 fn view_item(item: Link) -> Element(Nil) {

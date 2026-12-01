@@ -10,7 +10,6 @@ import gleam/javascript/promise.{type Promise}
 import gleam/list
 import hinoto/body.{type Body}
 import layouts/base
-import lib/ogp
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
@@ -39,9 +38,9 @@ pub fn handle(
 }
 
 fn view(context: Context) -> Element(Nil) {
-  base.document(
-    uuid.value,
-    og_image: base.og_image,
+  base.Document(
+    title: uuid.value,
+    open_graph: [],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -71,20 +70,22 @@ fn view(context: Context) -> Element(Nil) {
         Item("Source post", uuid.source_path, icons.twitter),
       ]),
     ],
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link("Plain text", uuid.text_path, icons.align_left),
       dock.Link("Source post", uuid.source_path, icons.twitter),
-    ],
+    ]),
     head: [
-      base.canonical(uuid.page_path),
+      html.link([
+        attribute.rel("canonical"),
+        attribute.href(base.origin <> uuid.page_path),
+      ]),
       html.link([
         attribute.rel("alternate"),
         attribute.type_("text/plain"),
         attribute.href(uuid.text_path),
       ]),
-      ogp.property("og:type", "website"),
     ],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }

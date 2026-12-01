@@ -1,75 +1,49 @@
-import components/dock
+import gleam/list
 import lib/assets.{type Assets}
-import lib/ogp
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 
 pub const origin = "https://keito.dev"
 
-pub const og_image = origin <> "/ogp.png"
-
-pub fn canonical(path: String) -> Element(Nil) {
-  html.link([attribute.rel("canonical"), attribute.href(origin <> path)])
-}
-
-pub fn document(
-  title: String,
-  og_image og_image: String,
-  left left: List(Element(Nil)),
-  content content: List(Element(Nil)),
-  right right: List(Element(Nil)),
-  dock dock: List(dock.Item(Nil)),
-  head head: List(Element(Nil)),
-  assets assets: Assets,
-) -> Element(Nil) {
-  page(title, og_image, assets, [client_script(assets, []), ..head], [
-    html.div([attribute.class("flex justify-center gap-x-12 px-6 py-24")], [
-      sidebar(left),
-      html.main([attribute.class("w-full max-w-2xl min-w-0")], content),
-      sidebar(right),
-    ]),
-    dock.view("Menu", dock),
-  ])
-}
-
-pub fn shell(
-  title: String,
-  assets: Assets,
-  head head: List(Element(Nil)),
-  body body: List(Element(Nil)),
-) -> Element(Nil) {
-  let script =
-    client_script(assets, [attribute.attribute("blocking", "render")])
-
-  page(title, og_image, assets, [script, ..head], body)
-}
-
-fn client_script(
-  assets: Assets,
-  attributes: List(attribute.Attribute(Nil)),
-) -> Element(Nil) {
-  html.script(
-    [attribute.type_("module"), attribute.src(assets.client), ..attributes],
-    "",
+pub type Document {
+  Document(
+    title: String,
+    head: List(Element(Nil)),
+    open_graph: List(#(String, String)),
+    left: List(Element(Nil)),
+    content: List(Element(Nil)),
+    right: List(Element(Nil)),
+    dock: Element(Nil),
   )
 }
 
-fn page(
-  title: String,
-  og_image: String,
-  assets: Assets,
-  head: List(Element(Nil)),
-  body: List(Element(Nil)),
-) -> Element(Nil) {
-  let document_title = case title {
-    "" -> "keito.dev"
-    _ -> title <> " | keito.dev"
+pub fn render(document: Document, assets: Assets) -> Element(Nil) {
+  let Document(title:, head:, open_graph:, left:, content:, right:, dock:) =
+    document
+
+  let #(document_title, og_title) = case title {
+    "" -> #("keito.dev", "keito.dev")
+    _ -> #(title <> " | keito.dev", title)
   }
-  let og_title = case title {
-    "" -> "keito.dev"
-    _ -> title
-  }
+  let defaults = [
+    #("og:type", "website"),
+    #("og:title", og_title),
+    #("og:site_name", "keito.dev"),
+    #("og:image", origin <> "/ogp.png"),
+    #("og:image:width", "2400"),
+    #("og:image:height", "1260"),
+  ]
+  let open_graph =
+    list.fold(open_graph, defaults, fn(properties, property) {
+      list.key_set(properties, property.0, property.1)
+    })
+    |> list.map(fn(property) {
+      html.meta([
+        attribute.attribute("property", property.0),
+        attribute.content(property.1),
+      ])
+    })
 
   html.html([attribute.lang("en")], [
     html.head([], [
@@ -83,11 +57,79 @@ fn page(
         attribute.content("light dark"),
       ]),
       html.title([], document_title),
-      ogp.property("og:title", og_title),
-      ogp.property("og:site_name", "keito.dev"),
-      ogp.property("og:image", og_image),
-      ogp.property("og:image:width", "2400"),
-      ogp.property("og:image:height", "1260"),
+      html.link([
+        attribute.rel("icon"),
+        attribute.type_("image/svg+xml"),
+        attribute.href("https://serenity.keito.dev/%F0%9F%A7%B6/svg?square"),
+      ]),
+      html.link([
+        attribute.rel("icon"),
+        attribute.href("https://serenity.keito.dev/%F0%9F%A7%B6/ico?square"),
+        attribute.attribute("sizes", "any"),
+      ]),
+      html.link([
+        attribute.rel("stylesheet"),
+        attribute.href(assets.style),
+      ]),
+      html.link([
+        attribute.rel("webmention"),
+        attribute.href("https://webmention.io/keito.dev/webmention"),
+      ]),
+      html.meta([
+        attribute.name("twitter:card"),
+        attribute.content("summary_large_image"),
+      ]),
+      client_script(assets, []),
+      ..list.append(open_graph, head)
+    ]),
+    html.body([], [
+      html.div([attribute.class("flex justify-center gap-x-12 px-6 py-24")], [
+        html.aside(
+          [
+            attribute.class(
+              "sticky top-24 hidden w-3xs shrink-0 self-start empty:invisible xl:block",
+            ),
+          ],
+          left,
+        ),
+        html.main([attribute.class("w-full max-w-2xl min-w-0")], content),
+        html.aside(
+          [
+            attribute.class(
+              "sticky top-24 hidden w-3xs shrink-0 self-start empty:invisible xl:block",
+            ),
+          ],
+          right,
+        ),
+      ]),
+      dock,
+    ]),
+  ])
+}
+
+pub fn shell(
+  title: String,
+  assets: Assets,
+  head head: List(Element(Nil)),
+  body body: List(Element(Nil)),
+) -> Element(Nil) {
+  html.html([attribute.lang("en")], [
+    html.head([], [
+      html.meta([attribute.charset("utf-8")]),
+      html.meta([
+        attribute.name("viewport"),
+        attribute.content("width=device-width, initial-scale=1"),
+      ]),
+      html.meta([
+        attribute.name("color-scheme"),
+        attribute.content("light dark"),
+      ]),
+      html.title([], title <> " | keito.dev"),
+      og_property("og:title", title),
+      og_property("og:site_name", "keito.dev"),
+      og_property("og:image", origin <> "/ogp.png"),
+      og_property("og:image:width", "2400"),
+      og_property("og:image:height", "1260"),
       html.meta([
         attribute.name("twitter:card"),
         attribute.content("summary_large_image"),
@@ -110,19 +152,23 @@ fn page(
         attribute.rel("webmention"),
         attribute.href("https://webmention.io/keito.dev/webmention"),
       ]),
+      client_script(assets, [attribute.attribute("blocking", "render")]),
       ..head
     ]),
     html.body([], body),
   ])
 }
 
-fn sidebar(content: List(Element(Nil))) -> Element(Nil) {
-  html.aside(
-    [
-      attribute.class(
-        "sticky top-24 hidden w-3xs shrink-0 self-start empty:invisible xl:block",
-      ),
-    ],
-    content,
+fn og_property(name: String, content: String) -> Element(Nil) {
+  html.meta([attribute.attribute("property", name), attribute.content(content)])
+}
+
+fn client_script(
+  assets: Assets,
+  attributes: List(attribute.Attribute(Nil)),
+) -> Element(Nil) {
+  html.script(
+    [attribute.type_("module"), attribute.src(assets.client), ..attributes],
+    "",
   )
 }

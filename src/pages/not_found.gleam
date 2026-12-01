@@ -1,3 +1,4 @@
+import components/dock
 import components/text_link
 import features/blog/post
 import features/links/link
@@ -45,9 +46,9 @@ fn markdown_view() -> String {
 }
 
 fn view(context: Context, path: String) -> Element(Nil) {
-  base.document(
-    "Not Found",
-    og_image: base.og_image,
+  base.Document(
+    title: "Not Found",
+    open_graph: [],
     left: [],
     content: [
       html.div([attribute.class("grid enter gap-y-8")], [
@@ -71,8 +72,8 @@ fn view(context: Context, path: String) -> Element(Nil) {
       ]),
     ],
     right: [],
-    dock: [],
+    dock: dock.view("Menu", []),
     head: [],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }

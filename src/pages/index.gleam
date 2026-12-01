@@ -1,4 +1,5 @@
 import components/avatar
+import components/dock
 import components/icons
 import components/text_link
 import features/blog/post.{type Post}
@@ -21,7 +22,6 @@ import lib/date
 import lib/emoji
 import lib/json_ld
 import lib/md
-import lib/ogp
 import lib/terminal
 import lustre/attribute
 import lustre/element.{type Element}
@@ -179,9 +179,9 @@ fn view(
   profiles: List(Link),
   posts: List(Post),
 ) -> Element(Nil) {
-  base.document(
-    "",
-    og_image: base.og_image,
+  base.Document(
+    title: "",
+    open_graph: [],
     left: [],
     content: [
       html.div([attribute.class("h-card grid enter gap-y-12")], [
@@ -316,10 +316,9 @@ fn view(
       ]),
     ],
     right: [],
-    dock: [],
+    dock: dock.view("Menu", []),
     head: [
-      base.canonical("/"),
-      ogp.property("og:type", "website"),
+      html.link([attribute.rel("canonical"), attribute.href(base.origin <> "/")]),
       json_ld.script([
         json_ld.Person(
           id: base.origin <> "/#person",
@@ -351,8 +350,8 @@ fn view(
         html.link([attribute.rel("me"), attribute.href(profile.url)])
       })
     ],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }
 
 fn view_more(text: String, href: String) -> Element(Nil) {

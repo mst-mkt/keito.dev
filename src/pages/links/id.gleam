@@ -13,7 +13,6 @@ import gleam/javascript/promise.{type Promise}
 import hinoto/body.{type Body}
 import layouts/base
 import lib/md
-import lib/ogp
 import lib/qr
 import lib/terminal
 import lustre/attribute
@@ -77,9 +76,9 @@ fn text_view(current: Link) -> String {
 fn view(context: Context, current: Link) -> Element(Nil) {
   let short_url = link.short_url(current.id)
 
-  base.document(
-    current.name,
-    og_image: base.og_image,
+  base.Document(
+    title: current.name,
+    open_graph: [],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -168,16 +167,18 @@ fn view(context: Context, current: Link) -> Element(Nil) {
         Item("Delete", link.delete_path(current.id), icons.trash),
       ]),
     ],
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link("All links", link.list_path, icons.list),
       dock.Link("Edit", link.edit_path(current.id), icons.edit_pencil),
       dock.Link("Delete", link.delete_path(current.id), icons.trash),
-    ],
+    ]),
     head: [
-      base.canonical(link.page_path(current.id)),
-      ogp.property("og:type", "website"),
+      html.link([
+        attribute.rel("canonical"),
+        attribute.href(base.origin <> link.page_path(current.id)),
+      ]),
     ],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }

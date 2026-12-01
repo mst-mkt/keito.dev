@@ -61,9 +61,9 @@ fn view(
   draft: Draft,
   errors: Errors,
 ) -> Element(Nil) {
-  base.document(
-    "Edit " <> current.name,
-    og_image: base.og_image,
+  base.Document(
+    title: "Edit " <> current.name,
+    open_graph: [],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -102,7 +102,7 @@ fn view(
         Item("Delete", link.delete_path(current.id), icons.trash),
       ]),
     ],
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link(
         "Back to " <> current.name,
@@ -110,8 +110,8 @@ fn view(
         icons.arrow_left,
       ),
       dock.Link("Delete", link.delete_path(current.id), icons.trash),
-    ],
+    ]),
     head: [],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }

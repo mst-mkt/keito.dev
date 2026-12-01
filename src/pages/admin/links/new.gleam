@@ -47,9 +47,9 @@ pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
 }
 
 fn view(context: Context, draft: Draft, errors: Errors) -> Element(Nil) {
-  base.document(
-    "New link",
-    og_image: base.og_image,
+  base.Document(
+    title: "New link",
+    open_graph: [],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -72,11 +72,11 @@ fn view(context: Context, draft: Draft, errors: Errors) -> Element(Nil) {
       ]),
     ],
     right: [],
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link("All links", link.list_path, icons.list),
-    ],
+    ]),
     head: [],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }

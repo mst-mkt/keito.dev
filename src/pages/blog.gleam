@@ -14,7 +14,6 @@ import gleam/list
 import hinoto/body.{type Body}
 import layouts/base
 import lib/md
-import lib/ogp
 import lib/terminal
 import lustre/attribute
 import lustre/element.{type Element}
@@ -59,9 +58,9 @@ fn text_view(posts: List(Post)) -> String {
 }
 
 fn view(context: Context, posts: List(Post)) -> Element(Nil) {
-  base.document(
-    "Blog",
-    og_image: base.og_image,
+  base.Document(
+    title: "Blog",
+    open_graph: [],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -83,17 +82,19 @@ fn view(context: Context, posts: List(Post)) -> Element(Nil) {
         Item("Subscribe to feed", post.feed_path, icons.rss_feed),
       ]),
     ],
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link("Subscribe to feed", post.feed_path, icons.rss_feed),
-    ],
+    ]),
     head: [
-      base.canonical(post.list_path),
-      ogp.property("og:type", "website"),
+      html.link([
+        attribute.rel("canonical"),
+        attribute.href(base.origin <> post.list_path),
+      ]),
       feed.link(),
     ],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }
 
 fn view_year(group: #(Int, List(Post))) -> Element(Nil) {

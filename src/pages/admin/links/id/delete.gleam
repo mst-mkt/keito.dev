@@ -38,9 +38,9 @@ pub fn handle(
 }
 
 fn view(context: Context, current: Link) -> Element(Nil) {
-  base.document(
-    "Delete " <> current.name,
-    og_image: base.og_image,
+  base.Document(
+    title: "Delete " <> current.name,
+    open_graph: [],
     left: [
       side_nav.view("Navigation", [
         Item("Back to top", "/", icons.fast_arrow_left),
@@ -86,15 +86,15 @@ fn view(context: Context, current: Link) -> Element(Nil) {
       ]),
     ],
     right: [],
-    dock: [
+    dock: dock.view("Menu", [
       dock.Link("Home", "/", icons.home_simple_door),
       dock.Link(
         "Back to " <> current.name,
         link.page_path(current.id),
         icons.arrow_left,
       ),
-    ],
+    ]),
     head: [],
-    assets: context.assets,
   )
+  |> base.render(context.assets)
 }
