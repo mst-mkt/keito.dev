@@ -27,6 +27,7 @@ import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 import pages/sitemap
+import site
 
 import server/context.{type Context}
 import server/format.{Html, Markdown, Terminal}
@@ -117,12 +118,12 @@ pub fn markdown_view(posts: List(Post)) -> String {
         md.link(service, link.short_url(id)) <> ": " <> account
       }),
     ),
-    md.link("More links", base.origin <> link.list_path),
+    md.link("More links", site.origin <> link.list_path),
     ..case posts {
       [] -> []
       _ -> [
         md.list(list.map(posts, post_row.markdown)),
-        md.link("More posts", base.origin <> post.list_path),
+        md.link("More posts", site.origin <> post.list_path),
       ]
     }
   ])
@@ -135,7 +136,7 @@ fn text_view(posts: List(Post)) -> String {
   terminal.document([
     terminal.beside(emoji.yarn, [
       "",
-      terminal.bold("mst-mkt"),
+      terminal.bold(site.author),
       terminal.dim("keito /keːto/"),
     ]),
     terminal.paragraph([
@@ -189,7 +190,7 @@ fn view(
           avatar.view(),
           html.hgroup([], [
             html.h1([attribute.class("p-name text-2xl font-bold")], [
-              html.text("mst-mkt"),
+              html.text(site.author),
             ]),
             html.p([attribute.class("text-muted")], [html.text("keito /keːto/")]),
           ]),
@@ -300,7 +301,7 @@ fn view(
         html.data(
           [
             attribute.class("u-url u-uid"),
-            attribute.value(base.origin <> "/"),
+            attribute.value(site.origin <> "/"),
             attribute.hidden(True),
           ],
           [],
@@ -308,7 +309,7 @@ fn view(
         html.data(
           [
             attribute.class("u-photo"),
-            attribute.value(base.origin <> "/avatar.png"),
+            attribute.value(site.origin <> "/avatar.png"),
             attribute.hidden(True),
           ],
           [],
@@ -318,14 +319,14 @@ fn view(
     right: [],
     dock: dock.view("Menu", []),
     head: [
-      html.link([attribute.rel("canonical"), attribute.href(base.origin <> "/")]),
+      html.link([attribute.rel("canonical"), attribute.href(site.origin <> "/")]),
       json_ld.script([
         json_ld.Person(
-          id: base.origin <> "/#person",
-          name: "mst-mkt",
+          id: site.origin <> "/#person",
+          name: site.author,
           alternate_name: "keito",
-          url: base.origin <> "/",
-          image: base.origin <> "/avatar.png",
+          url: site.origin <> "/",
+          image: site.origin <> "/avatar.png",
           description: "Software engineer interested in web frontend, microblogging, JavaScript toolchains, Linux desktop, Nix, Nushell, and more.",
           job_title: "Software engineer",
           works_for: json_ld.Organization("Hatena", "https://hatena.co.jp/"),
@@ -336,13 +337,13 @@ fn view(
           same_as: list.map(profiles, fn(profile) { profile.url }),
         ),
         json_ld.WebSite(
-          id: base.origin <> "/#website",
-          name: "keito.dev",
-          url: base.origin <> "/",
+          id: site.origin <> "/#website",
+          name: site.name,
+          url: site.origin <> "/",
           author: json_ld.PersonReference(
-            id: base.origin <> "/#person",
-            name: "mst-mkt",
-            url: base.origin <> "/",
+            id: site.origin <> "/#person",
+            name: site.author,
+            url: site.origin <> "/",
           ),
         ),
       ]),

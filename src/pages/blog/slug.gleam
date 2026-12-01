@@ -29,6 +29,7 @@ import server/context.{type Context}
 import server/format.{Html, Markdown, Terminal}
 import server/middleware
 import server/respond
+import site
 
 pub fn handle(
   req: Request(Body),
@@ -78,13 +79,13 @@ fn view(
 ) -> Element(Nil) {
   let sections =
     list.filter(article.sections, fn(section) { section.level <= 3 })
-  let og_image = base.origin <> post.og_image_path(entry.slug)
+  let og_image = site.origin <> post.og_image_path(entry.slug)
   base.Document(
     title: entry.title,
     open_graph: [
       #("og:type", "article"),
       #("og:image", og_image),
-      #("og:url", base.origin <> post.page_path(entry.slug)),
+      #("og:url", site.origin <> post.page_path(entry.slug)),
       #("article:published_time", date.to_string(entry.published_at)),
       ..option.values([
         option.map(entry.updated_at, fn(updated_at) {
@@ -137,7 +138,7 @@ fn view(
     head: [
       html.link([
         attribute.rel("canonical"),
-        attribute.href(base.origin <> post.page_path(entry.slug)),
+        attribute.href(site.origin <> post.page_path(entry.slug)),
       ]),
       feed.link(),
       html.link([
@@ -164,16 +165,16 @@ fn view_meta(entry: Post, og_image: String) -> List(Element(Nil)) {
       json_ld.script([
         json_ld.BlogPosting(
           headline: entry.title,
-          url: base.origin <> post.page_path(entry.slug),
+          url: site.origin <> post.page_path(entry.slug),
           image: og_image,
           language: "ja",
           published_at: date.to_string(entry.published_at),
           modified_at: date.to_string(post.last_updated(entry)),
           description: entry.description,
           author: json_ld.PersonReference(
-            id: base.origin <> "/#person",
-            name: "mst-mkt",
-            url: base.origin <> "/",
+            id: site.origin <> "/#person",
+            name: site.author,
+            url: site.origin <> "/",
           ),
         ),
       ]),

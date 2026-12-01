@@ -3,8 +3,7 @@ import lib/assets.{type Assets}
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
-
-pub const origin = "https://keito.dev"
+import site
 
 pub type Document {
   Document(
@@ -23,14 +22,14 @@ pub fn render(document: Document, assets: Assets) -> Element(Nil) {
     document
 
   let #(document_title, og_title) = case title {
-    "" -> #("keito.dev", "keito.dev")
-    _ -> #(title <> " | keito.dev", title)
+    "" -> #(site.name, site.name)
+    _ -> #(title <> " | " <> site.name, title)
   }
   let defaults = [
     #("og:type", "website"),
     #("og:title", og_title),
-    #("og:site_name", "keito.dev"),
-    #("og:image", origin <> "/ogp.png"),
+    #("og:site_name", site.name),
+    #("og:image", site.origin <> "/ogp.png"),
     #("og:image:width", "2400"),
     #("og:image:height", "1260"),
   ]
@@ -124,10 +123,10 @@ pub fn shell(
         attribute.name("color-scheme"),
         attribute.content("light dark"),
       ]),
-      html.title([], title <> " | keito.dev"),
+      html.title([], title <> " | " <> site.name),
       og_property("og:title", title),
-      og_property("og:site_name", "keito.dev"),
-      og_property("og:image", origin <> "/ogp.png"),
+      og_property("og:site_name", site.name),
+      og_property("og:image", site.origin <> "/ogp.png"),
       og_property("og:image:width", "2400"),
       og_property("og:image:height", "1260"),
       html.meta([

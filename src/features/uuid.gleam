@@ -1,7 +1,7 @@
 import gleam/list
 import gleam/string
-import layouts/base
 import lib/md
+import site
 
 pub const value = "a6920af8-2f39-417b-b112-ced60f6d4ba7"
 
@@ -10,7 +10,7 @@ pub const source_url =
 
 pub const page_path = "/" <> value
 
-pub const page_url = base.origin <> page_path
+pub const page_url = site.origin <> page_path
 
 pub const text_path = "/uuid.txt"
 

@@ -12,6 +12,7 @@ import lib/takumi
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
+import site
 
 pub type OgCard {
   OgCard(title: String, emoji: String, description: Option(String))
@@ -173,7 +174,7 @@ fn view_footer() -> Element(Nil) {
       ]),
     ],
     [
-      html.span([], [html.text("mst-mkt")]),
+      html.span([], [html.text(site.author)]),
       html.div(
         [
           attribute.styles([
@@ -191,7 +192,7 @@ fn view_footer() -> Element(Nil) {
         [],
       ),
       html.span([attribute.styles([#("color", color_subtle)])], [
-        html.text("keito.dev"),
+        html.text(site.name),
       ]),
     ],
   )

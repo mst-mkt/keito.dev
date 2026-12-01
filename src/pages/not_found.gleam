@@ -18,6 +18,7 @@ import pages/sitemap
 import server/context.{type Context}
 import server/format.{Html, Markdown, Terminal}
 import server/respond
+import site
 
 pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
   use format <- format.negotiate(req)
@@ -38,9 +39,9 @@ fn markdown_view() -> String {
     "# Not Found",
     "The page you requested does not exist.",
     md.list([
-      md.link("Home", base.origin <> "/"),
-      md.link("Blog", base.origin <> post.list_path),
-      md.link("Sitemap", base.origin <> sitemap.path),
+      md.link("Home", site.origin <> "/"),
+      md.link("Blog", site.origin <> post.list_path),
+      md.link("Sitemap", site.origin <> sitemap.path),
     ]),
   ])
 }

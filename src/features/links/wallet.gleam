@@ -9,6 +9,7 @@ import gleam/string
 import gleam/uri
 import plinth/browser/crypto/subtle
 import plinth/javascript/date
+import site
 
 const save_endpoint = "https://pay.google.com/gp/v/save/"
 
@@ -48,7 +49,7 @@ fn generic_object(issuer_id: String, link: Link) -> List(#(String, Json)) {
     #("id", json.string(issuer_id <> "." <> link.id)),
     #("classId", json.string(class_id(issuer_id))),
     #("state", json.string("ACTIVE")),
-    #("cardTitle", localized("keito.dev")),
+    #("cardTitle", localized(site.name)),
     #("subheader", localized("Link")),
     #("header", localized(link.name)),
     #(
@@ -56,7 +57,7 @@ fn generic_object(issuer_id: String, link: Link) -> List(#(String, Json)) {
       json.object([
         #(
           "sourceUri",
-          json.object([#("uri", json.string(link.origin <> "/avatar.png"))]),
+          json.object([#("uri", json.string(site.origin <> "/avatar.png"))]),
         ),
       ]),
     ),

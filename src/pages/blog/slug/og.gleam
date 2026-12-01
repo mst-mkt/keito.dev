@@ -9,7 +9,6 @@ import gleam/list
 import gleam/option
 import gleam/result
 import hinoto/body.{type Body, type JsTypedArray}
-import layouts/base
 import lib/duration
 import pages/not_found
 import platform/cloudflare/cache
@@ -17,6 +16,7 @@ import platform/cloudflare/execution_context
 import server/context.{type Context}
 import server/middleware
 import server/respond
+import site
 
 const cache_name = "og-image"
 
@@ -32,7 +32,7 @@ pub fn handle(
     Ok(entry) -> {
       let card = og_card.from_post(entry)
       let cache_key =
-        base.origin <> post.og_image_path(slug) <> "?" <> og_card.to_query(card)
+        site.origin <> post.og_image_path(slug) <> "?" <> og_card.to_query(card)
       use png <- promise.map(render_cached(context, cache_key, card))
 
       respond_png(png)

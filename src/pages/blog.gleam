@@ -22,6 +22,7 @@ import server/context.{type Context}
 import server/format.{Html, Markdown, Terminal}
 import server/middleware
 import server/respond
+import site
 
 pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
   use <- middleware.require_methods(req, [Get])
@@ -89,7 +90,7 @@ fn view(context: Context, posts: List(Post)) -> Element(Nil) {
     head: [
       html.link([
         attribute.rel("canonical"),
-        attribute.href(base.origin <> post.list_path),
+        attribute.href(site.origin <> post.list_path),
       ]),
       feed.link(),
     ],

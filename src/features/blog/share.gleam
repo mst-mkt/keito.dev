@@ -2,11 +2,11 @@ import components/button
 import components/icons.{type Icon}
 import features/blog/post.{type Post}
 import gleam/uri
-import layouts/base
 import lib/cn.{cn}
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
+import site
 
 pub const copy_id = "share-copy"
 
@@ -103,7 +103,7 @@ pub fn intent_url(endpoint: String, entry: Post) -> String {
 }
 
 fn page_url(entry: Post) -> String {
-  base.origin <> post.page_path(entry.slug)
+  site.origin <> post.page_path(entry.slug)
 }
 
 fn view_link(label: String, href: String, icon: Icon(msg)) -> Element(msg) {

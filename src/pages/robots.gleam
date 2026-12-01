@@ -4,11 +4,11 @@ import gleam/http/response.{type Response}
 import gleam/javascript/promise.{type Promise}
 import gleam/string
 import hinoto/body.{type Body}
-import layouts/base
 import pages/sitemap
 import server/context.{type Context}
 import server/middleware
 import server/respond
+import site
 
 const lines = [
   "User-agent: *",
@@ -16,7 +16,7 @@ const lines = [
   "Allow: /",
   "Disallow: /_/",
   "Disallow: /links/*/wallet",
-  "Sitemap: " <> base.origin <> sitemap.path,
+  "Sitemap: " <> site.origin <> sitemap.path,
 ]
 
 pub fn handle(

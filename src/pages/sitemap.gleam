@@ -9,12 +9,12 @@ import gleam/javascript/promise.{type Promise}
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import hinoto/body.{type Body}
-import layouts/base
 import lib/date
 import lib/xml as xml_builder
 import server/context.{type Context}
 import server/middleware
 import server/respond
+import site
 
 pub const path = "/sitemap.xml"
 
@@ -50,7 +50,7 @@ pub fn xml(posts: List(Post)) -> String {
 
 fn url_node(path: String, lastmod: Option(String)) -> xml_builder.Node {
   xml_builder.element("url", [], [
-    xml_builder.text_element("loc", base.origin <> path),
+    xml_builder.text_element("loc", site.origin <> path),
     ..option.values([
       option.map(lastmod, xml_builder.text_element("lastmod", _)),
     ])

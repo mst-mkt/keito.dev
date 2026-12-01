@@ -9,10 +9,10 @@ import gleam/json
 import gleam/list
 import gleam/result
 import gleam/string
-import layouts/base
 import platform/cloudflare/env
 import platform/cloudflare/service
 import server/context.{type Context}
+import site
 
 pub type Size {
   Size(width: Int, height: Int)
@@ -52,7 +52,7 @@ pub fn srcset(url: String, size: Size) -> String {
   |> list.map(fn(width) {
     let width = int.to_string(width)
 
-    base.origin
+    site.origin
     <> "/cdn-cgi/image/width="
     <> width
     <> ",format=auto"

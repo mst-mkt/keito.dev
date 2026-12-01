@@ -14,7 +14,6 @@ import gleam/list
 import gleam/option.{None, Some}
 import gleam/result
 import gleam/string
-import layouts/base
 import lib/duration
 import lustre/element
 import platform/cloudflare/env
@@ -22,6 +21,7 @@ import platform/cloudflare/execution_context
 import platform/cloudflare/kv
 import platform/cloudflare/service
 import server/context.{type Context}
+import site
 
 pub fn list(context: Context) -> Promise(Result(List(Post), Nil)) {
   use index <- promise.map(fetch_file(context, "/index.json"))
@@ -46,7 +46,7 @@ pub fn source(context: Context, slug: String) -> Promise(Result(String, Nil)) {
 
   Ok(
     markdown.replace_images(found.body, paths, fn(path) {
-      base.origin <> post.image_url(slug, path)
+      site.origin <> post.image_url(slug, path)
     }),
   )
 }

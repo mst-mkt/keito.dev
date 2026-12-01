@@ -23,6 +23,7 @@ import server/context.{type Context}
 import server/format.{Html, Markdown, Terminal}
 import server/middleware
 import server/respond
+import site
 
 pub fn handle(
   req: Request(Body),
@@ -176,7 +177,7 @@ fn view(context: Context, current: Link) -> Element(Nil) {
     head: [
       html.link([
         attribute.rel("canonical"),
-        attribute.href(base.origin <> link.page_path(current.id)),
+        attribute.href(site.origin <> link.page_path(current.id)),
       ]),
     ],
   )

@@ -2,24 +2,24 @@ import features/blog/post.{type Post}
 import gleam/list
 import gleam/option
 import gleam/time/calendar.{type Date}
-import layouts/base
 import lib/date
 import lib/xml
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
+import site
 
 pub fn link() -> Element(msg) {
   html.link([
     attribute.rel("alternate"),
     attribute.type_("application/atom+xml"),
-    attribute.title("keito.dev"),
+    attribute.title(site.name),
     attribute.href(post.feed_path),
   ])
 }
 
 pub fn atom(posts: List(Post)) -> String {
-  let url = base.origin <> post.list_path
+  let url = site.origin <> post.list_path
   let updated =
     list.map(posts, post.last_updated)
     |> list.max(calendar.naive_date_compare)
@@ -33,20 +33,20 @@ pub fn atom(posts: List(Post)) -> String {
     [#("xmlns", "http://www.w3.org/2005/Atom")],
     list.flatten([
       [
-        xml.text_element("title", "keito.dev"),
+        xml.text_element("title", site.name),
         xml.text_element("id", url),
         xml.element("link", [#("href", url)], []),
         xml.element(
           "link",
-          [#("href", base.origin <> post.feed_path), #("rel", "self")],
+          [#("href", site.origin <> post.feed_path), #("rel", "self")],
           [],
         ),
       ],
       option.values([updated]),
       [
         xml.element("author", [], [
-          xml.text_element("name", "mst-mkt"),
-          xml.text_element("uri", base.origin),
+          xml.text_element("name", site.author),
+          xml.text_element("uri", site.origin),
         ]),
       ],
       list.map(posts, entry_node),
@@ -56,7 +56,7 @@ pub fn atom(posts: List(Post)) -> String {
 }
 
 fn entry_node(entry: Post) -> xml.Node {
-  let url = base.origin <> post.page_path(entry.slug)
+  let url = site.origin <> post.page_path(entry.slug)
   let summary = option.map(entry.description, xml.text_element("summary", _))
 
   xml.element("entry", [], [
