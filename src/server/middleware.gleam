@@ -5,7 +5,7 @@ import gleam/http/response.{type Response}
 import gleam/javascript/promise.{type Promise}
 import gleam/list
 import hinoto/body.{type Body}
-import lib/vite
+import platform/vite/env as vite_env
 import server/respond
 
 pub fn apply(
@@ -38,7 +38,7 @@ pub fn require_access(
   req: Request(Body),
   next: fn() -> Promise(Response(Body)),
 ) -> Promise(Response(Body)) {
-  use <- bool.lazy_guard(vite.is_dev(), next)
+  use <- bool.lazy_guard(vite_env.is_dev(), next)
 
   case request.get_header(req, "cf-access-jwt-assertion") {
     Ok(_) -> next()

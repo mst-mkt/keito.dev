@@ -10,11 +10,11 @@ import gleam/option
 import gleam/result
 import hinoto/body.{type Body, type JsTypedArray}
 import layouts/base
-import lib/cache
 import lib/duration
 import lib/og_image
-import lib/workers_context
 import pages/not_found
+import platform/cloudflare/cache
+import platform/cloudflare/execution_context
 import server/context.{type Context}
 import server/middleware
 import server/respond
@@ -74,7 +74,7 @@ fn render_cached(
       case rendered {
         Ok(png) ->
           cache.put(cache_name, cache_key, png, "image/png", duration.days(30))
-          |> workers_context.wait_until(context.ctx, _)
+          |> execution_context.wait_until(context.ctx, _)
         Error(Nil) -> Nil
       }
       rendered

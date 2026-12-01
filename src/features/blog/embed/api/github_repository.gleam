@@ -1,4 +1,3 @@
-import bindings/env
 import features/blog/embed/api/cache
 import features/blog/embed/api/remote
 import features/blog/embed/components/github_repository.{
@@ -9,6 +8,7 @@ import gleam/http
 import gleam/http/request.{type Request}
 import gleam/javascript/promise.{type Promise}
 import gleam/json
+import platform/cloudflare/env
 import server/context.{type Context}
 
 const query =

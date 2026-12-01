@@ -13,8 +13,8 @@ import gleam/result
 import gleam/string
 import gleam/uri
 import lib/html_entity
-import lib/html_head.{type Head, type Link, type Meta}
 import lib/url
+import platform/cloudflare/html_head.{type Head, type Link, type Meta}
 import server/context.{type Context}
 
 pub fn fetch(context: Context, url: String) -> Promise(Result(LinkCard, Nil)) {

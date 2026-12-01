@@ -1,6 +1,3 @@
-import bindings/env
-import bindings/kv
-import bindings/service
 import features/blog/embed
 import features/blog/images
 import features/blog/markdown.{type Section}
@@ -19,8 +16,11 @@ import gleam/result
 import gleam/string
 import layouts/base
 import lib/duration
-import lib/workers_context
 import lustre/element
+import platform/cloudflare/env
+import platform/cloudflare/execution_context
+import platform/cloudflare/kv
+import platform/cloudflare/service
 import server/context.{type Context}
 
 pub fn list(context: Context) -> Promise(Result(List(Post), Nil)) {
@@ -89,7 +89,7 @@ fn render_cached(
       case rendered {
         Ok(content) ->
           kv.put(namespace, key, content, [], ttl: Some(duration.days(1)))
-          |> workers_context.wait_until(context.ctx, _)
+          |> execution_context.wait_until(context.ctx, _)
         Error(_) -> Nil
       }
 

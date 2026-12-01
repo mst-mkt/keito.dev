@@ -1,5 +1,3 @@
-import bindings/env
-import bindings/service
 import gleam/dict.{type Dict}
 import gleam/dynamic/decode
 import gleam/fetch.{type FetchBody}
@@ -12,6 +10,8 @@ import gleam/list
 import gleam/result
 import gleam/string
 import layouts/base
+import platform/cloudflare/env
+import platform/cloudflare/service
 import server/context.{type Context}
 
 pub type Size {

@@ -1,4 +1,3 @@
-import bindings/env
 import features/links/store
 import features/links/wallet
 import gleam/http.{Get}
@@ -8,6 +7,7 @@ import gleam/javascript/promise.{type Promise}
 import gleam/string
 import hinoto/body.{type Body}
 import pages/not_found
+import platform/cloudflare/env
 import plinth/javascript/console
 import server/context.{type Context}
 import server/middleware

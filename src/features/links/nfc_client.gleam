@@ -2,7 +2,7 @@ import features/links/nfc
 import gleam/dynamic/decode
 import gleam/javascript/promise
 import gleam/result
-import lib/ndef.{type Reader}
+import platform/browser/ndef.{type Reader}
 import plinth/browser/document
 import plinth/browser/element.{type Element}
 

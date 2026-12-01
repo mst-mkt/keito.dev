@@ -1,4 +1,3 @@
-import bindings/env
 import features/blog/embed/api/cache
 import features/blog/embed/api/remote
 import features/blog/embed/components/github_permalink.{
@@ -14,6 +13,7 @@ import gleam/list
 import gleam/result
 import gleam/string
 import lib/highlight
+import platform/cloudflare/env
 import server/context.{type Context}
 
 const query =

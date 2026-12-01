@@ -1,5 +1,3 @@
-import bindings/env
-import bindings/kv
 import features/blog/embed/api/remote.{type Fetched, Failed, Found, Gone}
 import gleam/dynamic.{type Dynamic}
 import gleam/dynamic/decode.{type Decoder}
@@ -9,7 +7,9 @@ import gleam/json
 import gleam/option.{Some}
 import gleam/result
 import lib/duration
-import lib/workers_context
+import platform/cloudflare/env
+import platform/cloudflare/execution_context
+import platform/cloudflare/kv
 import plinth/javascript/date
 import server/context.{type Context}
 
@@ -28,7 +28,7 @@ pub fn get(
   let save_later = fn(fetched) {
     fetched
     |> promise.await(save(namespace, key, _, cached: result.is_ok(cached)))
-    |> workers_context.wait_until(context.ctx, _)
+    |> execution_context.wait_until(context.ctx, _)
   }
 
   case cached {

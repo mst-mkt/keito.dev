@@ -2,7 +2,7 @@ import features/blog/share
 import gleam/bool
 import gleam/javascript/promise
 import gleam/result
-import lib/web_share
+import platform/browser/web_share
 import plinth/browser/clipboard
 import plinth/browser/document
 import plinth/browser/element.{type Element}

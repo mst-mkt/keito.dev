@@ -1,4 +1,3 @@
-import bindings/env.{type Env}
 import gleam/http/request.{type Request}
 import gleam/http/response.{type Response}
 import gleam/javascript/promise.{type Promise}
@@ -6,6 +5,7 @@ import hinoto.{type JsRequest, type JsResponse}
 import hinoto/body.{type Body}
 import hinoto/runtime/workers.{type WorkersContext}
 import lib/assets.{type Assets}
+import platform/cloudflare/env.{type Env}
 import server/context.{type Context, Context}
 import server/router
 

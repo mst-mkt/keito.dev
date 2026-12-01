@@ -1,10 +1,10 @@
-import bindings/env.{type Env}
 import features/links/link.{type Draft, type Errors, type Link, Draft}
 import features/links/store
 import gleam/javascript/promise.{type Promise}
 import gleam/list
 import gleam/option.{type Option}
 import gleam/result
+import platform/cloudflare/env.{type Env}
 
 pub fn draft(fields: List(#(String, String))) -> Draft {
   let field = fn(key) { list.key_find(fields, key) |> result.unwrap("") }

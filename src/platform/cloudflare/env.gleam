@@ -1,5 +1,5 @@
-import bindings/kv
-import bindings/service
+import platform/cloudflare/kv
+import platform/cloudflare/service
 
 pub type Env
 

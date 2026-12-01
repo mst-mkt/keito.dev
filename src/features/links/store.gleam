@@ -1,5 +1,3 @@
-import bindings/env.{type Env}
-import bindings/kv
 import features/links/link.{type Link, Link}
 import gleam/bool
 import gleam/dynamic/decode
@@ -7,6 +5,8 @@ import gleam/javascript/promise.{type Promise}
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/result
+import platform/cloudflare/env.{type Env}
+import platform/cloudflare/kv
 
 pub fn list(env: Env) -> Promise(List(Link)) {
   use entries <- promise.map(kv.list(env.links(env)))

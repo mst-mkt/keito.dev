@@ -2,7 +2,7 @@ import features/blog/embed/api/link_card as api
 import features/blog/embed/components/link_card.{type LinkCard, LinkCard}
 import gleam/json
 import gleam/option.{None, Some}
-import lib/html_head.{type Head, type Meta, Head, Link, Meta}
+import platform/cloudflare/html_head.{type Head, type Meta, Head, Link, Meta}
 
 const url = "https://www.example.com/posts/1"
 
