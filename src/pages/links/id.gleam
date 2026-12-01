@@ -96,7 +96,7 @@ fn view(context: Context, current: Link) -> Element(Nil) {
           ],
           [
             html.div([attribute.class("shrink-0 sm:w-50")], [
-              qr_code.view(short_url, "QR code for " <> short_url),
+              qr_code.view(label: "QR code for " <> short_url, text: short_url),
             ]),
             html.dl([attribute.class("grid gap-y-3")], [
               html.div([], [
@@ -132,7 +132,7 @@ fn view(context: Context, current: Link) -> Element(Nil) {
           html.div([attribute.class("flex flex-wrap gap-2")], [
             button.new()
               |> button.class("grow basis-36")
-              |> button.link(
+              |> button.view_link(
                 current.url,
                 [attribute.target("_blank"), attribute.rel("me noopener")],
                 [

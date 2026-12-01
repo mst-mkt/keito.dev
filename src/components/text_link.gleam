@@ -1,36 +1,38 @@
-import components/icons
+import components/icons.{type Icon}
+import gleam/option.{type Option, None, Some}
+import lib/cn.{cn}
 import lib/story.{type Story}
-import lustre/attribute.{type Attribute}
+import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 
-pub fn view(text: String, href: String) -> Element(a) {
-  link(href, [html.text(text)])
-}
-
-pub fn with_icon(
-  text: String,
-  href: String,
-  icon: fn(List(Attribute(a))) -> Element(a),
-) -> Element(a) {
-  link(href, [
-    icon([
-      attribute.aria_hidden(True),
-      attribute.class("mr-1 ml-0.5 inline size-[1.25em] cap-center"),
-    ]),
-    html.text(text),
-  ])
-}
-
-fn link(href: String, children: List(Element(a))) -> Element(a) {
+pub fn view(
+  text text: String,
+  href href: String,
+  icon icon: Option(Icon(msg)),
+) -> Element(msg) {
   html.a(
     [
       attribute.href(href),
       attribute.class(
-        "rounded-xs underline decoration-border decoration-1 underline-offset-4 outline-offset-2 transition-colors hover:decoration-fg focus-visible:decoration-fg focus-visible:outline-2 focus-visible:outline-fg",
+        cn([
+          "rounded-xs underline decoration-border decoration-1 underline-offset-4",
+          "transition-colors hover:decoration-fg focus-visible:decoration-fg",
+          "outline-offset-2 focus-visible:outline-2 focus-visible:outline-fg",
+        ]),
       ),
     ],
-    children,
+    [
+      case icon {
+        Some(icon) ->
+          icon([
+            attribute.aria_hidden(True),
+            attribute.class("mr-1 ml-0.5 inline size-[1.25em] cap-center"),
+          ])
+        None -> element.none()
+      },
+      html.text(text),
+    ],
   )
 }
 
@@ -41,7 +43,11 @@ pub fn stories() -> List(Story) {
       use text <- story.text("text", "keito.dev")
 
       story.render(
-        html.p([], [html.text("Visit "), view(text, "#"), html.text(".")]),
+        html.p([], [
+          html.text("Visit "),
+          view(text:, href: "#", icon: None),
+          html.text("."),
+        ]),
       )
     }),
     story.new("icon", {
@@ -50,7 +56,7 @@ pub fn stories() -> List(Story) {
       story.render(
         html.p([], [
           html.text("Working part-time at "),
-          with_icon(text, "#", icons.hatena),
+          view(text:, href: "#", icon: Some(icons.hatena)),
           html.text("."),
         ]),
       )

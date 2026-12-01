@@ -78,7 +78,7 @@ fn view(context: Context, current: Link) -> Element(Nil) {
                 ]),
               ]),
             button.new()
-              |> button.link(link.page_path(current.id), [], [
+              |> button.view_link(link.page_path(current.id), [], [
                 html.text("Cancel"),
               ]),
           ],

@@ -10,7 +10,7 @@ import gleam/http.{Get, Post}
 import gleam/http/request.{type Request}
 import gleam/http/response.{type Response}
 import gleam/javascript/promise.{type Promise}
-import gleam/option.{Some}
+import gleam/option.{None, Some}
 import hinoto/body.{type Body}
 import layouts/base
 import lustre/attribute
@@ -81,7 +81,11 @@ fn view(
         ]),
         html.p([attribute.class("text-muted")], [
           html.text("Editing "),
-          text_link.view(current.name, link.page_path(current.id)),
+          text_link.view(
+            text: current.name,
+            href: link.page_path(current.id),
+            icon: None,
+          ),
           html.text(" "),
           html.span([attribute.class("text-subtle")], [
             html.text(

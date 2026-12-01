@@ -17,6 +17,9 @@ import lustre/element.{type Element}
 import lustre/element/html
 import lustre/element/svg
 
+pub type Icon(msg) =
+  fn(List(Attribute(msg))) -> Element(msg)
+
 fn icon(
   view_box: String,
   attributes: List(Attribute(msg)),

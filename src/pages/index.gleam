@@ -11,6 +11,7 @@ import gleam/http/request.{type Request}
 import gleam/http/response.{type Response}
 import gleam/javascript/promise.{type Promise}
 import gleam/list
+import gleam/option.{None, Some}
 import gleam/result
 import gleam/string
 import hinoto/body.{type Body}
@@ -203,36 +204,45 @@ fn view(
           ]),
           html.p([], [
             html.text("Computer science undergraduate at "),
-            text_link.with_icon("INIAD", "https://www.iniad.org/", icons.iniad),
+            text_link.view(
+              text: "INIAD",
+              href: "https://www.iniad.org/",
+              icon: Some(icons.iniad),
+            ),
             html.text("."),
             html.br([]),
             html.text("Working part-time at "),
-            text_link.with_icon("Hatena", "https://hatena.co.jp/", icons.hatena),
+            text_link.view(
+              text: "Hatena",
+              href: "https://hatena.co.jp/",
+              icon: Some(icons.hatena),
+            ),
             html.text("."),
           ]),
           html.p([], [
             html.text("Building and maintaining "),
-            text_link.with_icon(
-              "Nuten",
-              "https://nuten.keito.dev/",
-              icons.nuten,
-            ),
-            html.text(", "),
-            text_link.with_icon(
-              "mixi2-application-sdk-ts",
-              "https://github.com/mst-mkt/mixi2-application-sdk-ts",
-              icons.mixi2_application_sdk_ts,
-            ),
-            html.text(", "),
-            text_link.with_icon(
-              "autopair.nu",
-              "https://github.com/mst-mkt/autopair.nu",
-              icons.autopair_nu,
+            text_link.view(
+              text: "Nuten",
+              href: "https://nuten.keito.dev/",
+              icon: Some(icons.nuten),
             ),
             html.text(", "),
             text_link.view(
-              "omniwm.nix",
-              "https://github.com/mst-mkt/omniwm.nix",
+              text: "mixi2-application-sdk-ts",
+              href: "https://github.com/mst-mkt/mixi2-application-sdk-ts",
+              icon: Some(icons.mixi2_application_sdk_ts),
+            ),
+            html.text(", "),
+            text_link.view(
+              text: "autopair.nu",
+              href: "https://github.com/mst-mkt/autopair.nu",
+              icon: Some(icons.autopair_nu),
+            ),
+            html.text(", "),
+            text_link.view(
+              text: "omniwm.nix",
+              href: "https://github.com/mst-mkt/omniwm.nix",
+              icon: None,
             ),
             html.text(", and more."),
           ]),

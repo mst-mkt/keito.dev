@@ -61,7 +61,7 @@ fn view(context: Context, draft: Draft, errors: Errors) -> Element(Nil) {
         html.h1([attribute.class("sr-only")], [html.text("New link")]),
         html.p([attribute.class("text-muted")], [
           html.text("Add a link to "),
-          text_link.view(link.list_path, link.list_path),
+          text_link.view(text: link.list_path, href: link.list_path, icon: None),
           html.text(". It gets a short URL at "),
           html.code([attribute.class("font-mono text-sm")], [
             html.text(link.display_url(link.short_url("<id>"))),

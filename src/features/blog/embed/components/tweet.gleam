@@ -70,7 +70,7 @@ pub fn view(tweet: Tweet) -> Element(msg) {
         list.map(tweet.text, fn(segment) {
           case segment {
             Text(text) -> html.text(text)
-            Link(text:, href:) -> text_link.view(text, href)
+            Link(text:, href:) -> text_link.view(text:, href:, icon: None)
           }
         }),
       ),

@@ -158,7 +158,11 @@ fn render(
   case fetched {
     Ok(data) -> Ok(view(data))
     Error(Nil) ->
-      Error(html.p([attribute.class("truncate")], [text_link.view(url, url)]))
+      Error(
+        html.p([attribute.class("truncate")], [
+          text_link.view(text: url, href: url, icon: None),
+        ]),
+      )
   }
 }
 

@@ -137,7 +137,7 @@ fn view_item(item: Link) -> Element(Nil) {
       |> button.class(
         "absolute top-1/2 right-3 -translate-y-1/2 peer-hover:bg-bg",
       )
-      |> button.link(
+      |> button.view_link(
         item.url,
         [
           attribute.target("_blank"),

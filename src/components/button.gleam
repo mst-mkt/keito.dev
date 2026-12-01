@@ -1,5 +1,4 @@
 import components/icons
-import gleam/list
 import lib/cn.{cn}
 import lib/story.{type Story}
 import lustre/attribute.{type Attribute}
@@ -22,6 +21,17 @@ pub type Size {
   Icon
 }
 
+/// ```gleam
+/// button.new()
+/// |> button.variant(button.Primary)
+/// |> button.view([attribute.type_("submit")], [html.text("Save")])
+///
+/// button.new()
+/// |> button.variant(button.Ghost)
+/// |> button.size(button.Icon)
+/// |> button.class("size-10")
+/// |> button.view_link("/", [attribute.aria_label("Home")], [icon])
+/// ```
 pub fn new() -> Button {
   Button(variant: Secondary, size: Default, class: "")
 }
@@ -46,7 +56,7 @@ pub fn view(
   html.button([classes(button), ..attributes], children)
 }
 
-pub fn link(
+pub fn view_link(
   button: Button,
   href: String,
   attributes: List(Attribute(msg)),
@@ -89,20 +99,19 @@ pub fn stories() -> List(Story) {
     #("ghost", Ghost),
     #("danger", Danger),
   ]
-  let variant_story = fn(option: #(String, Variant)) {
-    story.new(option.0, {
+
+  [
+    story.new("default", {
       use label <- story.text("label", "Button")
+      use selected <- story.select("variant", Secondary, variants)
       use disabled <- story.bool("disabled", False)
 
       story.render(
         new()
-        |> variant(option.1)
+        |> variant(selected)
         |> view([attribute.disabled(disabled)], [html.text(label)]),
       )
-    })
-  }
-
-  list.append(list.map(variants, variant_story), [
+    }),
     story.new("icon", {
       use label <- story.text("label", "Open link")
       use selected <- story.select("variant", Ghost, variants)
@@ -111,7 +120,7 @@ pub fn stories() -> List(Story) {
         new()
         |> variant(selected)
         |> size(Icon)
-        |> link("#", [attribute.aria_label(label)], [
+        |> view_link("#", [attribute.aria_label(label)], [
           icons.open_new_window([attribute.aria_hidden(True)]),
         ]),
       )
@@ -123,11 +132,11 @@ pub fn stories() -> List(Story) {
       story.render(
         new()
         |> variant(selected)
-        |> link("#", [], [
+        |> view_link("#", [], [
           icons.arrow_up_right([attribute.aria_hidden(True)]),
           html.text(label),
         ]),
       )
     }),
-  ])
+  ]
 }

@@ -6,7 +6,7 @@ import lustre/element.{type Element}
 import lustre/element/html
 
 pub fn id(name: String) -> String {
-  "field-" <> name
+  "text-input-" <> name
 }
 
 pub fn error_id(name: String) -> String {
@@ -75,64 +75,56 @@ pub fn view(
 @internal
 pub fn stories() -> List(Story) {
   [
-    field_story(
-      "empty",
-      name: "name",
-      label: "Name",
-      value: "",
-      required: False,
-      error: "",
-      attributes: [],
-    ),
-    field_story(
-      "filled",
-      name: "name",
-      label: "Name",
-      value: "keito",
-      required: False,
-      error: "",
-      attributes: [],
-    ),
-    field_story(
-      "required",
-      name: "url",
-      label: "URL",
-      value: "",
-      required: True,
-      error: "",
-      attributes: [attribute.type_("url"), attribute.placeholder("https://")],
-    ),
-    field_story(
-      "error",
-      name: "id",
-      label: "ID",
-      value: "my link",
-      required: True,
-      error: "ID can only contain a-z, 0-9, \"-\", \"_\", and \".\".",
-      attributes: [],
-    ),
+    story.new("default", {
+      use label <- story.text("label", "Name")
+      use value <- story.text("value", "")
+
+      story.render(
+        view(
+          name: "name",
+          label:,
+          value:,
+          required: False,
+          error: None,
+          attributes: [],
+        ),
+      )
+    }),
+    story.new("required", {
+      use label <- story.text("label", "URL")
+      use required <- story.bool("required", True)
+
+      story.render(
+        view(
+          name: "url",
+          label:,
+          value: "",
+          required:,
+          error: None,
+          attributes: [
+            attribute.type_("url"),
+            attribute.placeholder("https://"),
+          ],
+        ),
+      )
+    }),
+    story.new("error", {
+      use value <- story.text("value", "my link")
+      use error <- story.text(
+        "error",
+        "ID can only contain a-z, 0-9, \"-\", \"_\", and \".\".",
+      )
+
+      story.render(
+        view(
+          name: "id",
+          label: "ID",
+          value:,
+          required: True,
+          error: Some(error),
+          attributes: [],
+        ),
+      )
+    }),
   ]
-}
-
-fn field_story(
-  story_name: String,
-  name name: String,
-  label label: String,
-  value value: String,
-  required required: Bool,
-  error error: String,
-  attributes attributes: List(Attribute(msg)),
-) -> Story {
-  story.new(story_name, {
-    use label <- story.text("label", label)
-    use value <- story.text("value", value)
-    use required <- story.bool("required", required)
-    use error <- story.text("error", error)
-    let error = case error {
-      "" -> None
-      error -> Some(error)
-    }
-
-    story.render(view(name:, label:, value:, required:, error:, attributes:))
-  })
 }

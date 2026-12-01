@@ -4,6 +4,7 @@ import features/links/link
 import gleam/http/request.{type Request}
 import gleam/http/response.{type Response}
 import gleam/javascript/promise.{type Promise}
+import gleam/option.{None}
 import gleam/result
 import gleam/uri
 import hinoto/body.{type Body}
@@ -59,9 +60,13 @@ fn view(context: Context, path: String) -> Element(Nil) {
           html.text("."),
         ]),
         html.ul([attribute.class("flex flex-wrap gap-x-4 text-sm")], [
-          html.li([], [text_link.view("Home", "/")]),
-          html.li([], [text_link.view("Links", link.list_path)]),
-          html.li([], [text_link.view("Blog", post.list_path)]),
+          html.li([], [text_link.view(text: "Home", href: "/", icon: None)]),
+          html.li([], [
+            text_link.view(text: "Links", href: link.list_path, icon: None),
+          ]),
+          html.li([], [
+            text_link.view(text: "Blog", href: post.list_path, icon: None),
+          ]),
         ]),
       ]),
     ],

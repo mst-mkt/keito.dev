@@ -78,6 +78,10 @@ const imports = [
   "import lustre/element/svg",
 ]
 
+const icon_type =
+  "pub type Icon(msg) =
+  fn(List(Attribute(msg))) -> Element(msg)"
+
 const reserved_names = [
   "as", "assert", "auto", "case", "const", "delegate", "derive", "echo", "else",
   "fn", "if", "implement", "import", "let", "macro", "opaque", "panic", "pub",
@@ -372,7 +376,9 @@ fn parse_module(source: String) -> Result(List(Section), String) {
     })
   let unknown_imports =
     list.filter(between, fn(line) {
-      line != "" && !list.contains(imports, line)
+      line != ""
+      && !list.contains(imports, line)
+      && !list.contains(string.split(icon_type, "\n"), line)
     })
   use <- bool.guard(
     unknown_header != [],
@@ -648,6 +654,8 @@ fn header() -> String {
 //// Attributes such as `width` or `stroke-width` are rendered twice instead of overriding the defaults.
 
 " <> string.join(imports, "\n") <> "
+
+" <> icon_type <> "
 
 fn icon(view_box: String, attributes: List(Attribute(msg)), children: List(Element(msg))) -> Element(msg) {
   html.svg(" <> list_source(attributes) <> ", children)

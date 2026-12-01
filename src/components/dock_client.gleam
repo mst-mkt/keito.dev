@@ -1,69 +1,68 @@
 import components/dock
 import gleam/javascript/array
 import gleam/list
+import gleam/result
 import plinth/browser/document
 import plinth/browser/element.{type Element}
 import plinth/browser/event.{type Event, type KeyboardEvent, type UIEvent}
 
 pub fn enhance() -> Nil {
-  case
-    document.get_element_by_id(dock.id),
-    document.get_element_by_id(dock.controls_id),
-    document.get_element_by_id(dock.close_id)
-  {
-    Ok(nav), Ok(controls), Ok(close_button) -> {
-      element.query_selector_all(controls, "button[aria-controls]")
-      |> array.to_list
-      |> list.each(fn(trigger) {
-        let _ =
-          element.add_event_listener(trigger, "click", fn(_) {
-            open(nav, controls, trigger)
-          })
-        Nil
-      })
-      let _ =
-        element.add_event_listener(close_button, "click", fn(_) {
-          close(nav, controls, restore_focus: True)
-        })
-      let _ =
-        element.add_event_listener(nav, "click", fn(event) {
-          case element.cast(event.target(event)) {
-            Ok(target) ->
-              case element.closest(target, "dialog a") {
-                Ok(_) -> close(nav, controls, restore_focus: False)
-                Error(Nil) -> Nil
-              }
-            Error(_) -> Nil
-          }
-        })
+  let _ = {
+    use nav <- result.try(document.get_element_by_id(dock.id))
+    use controls <- result.try(document.get_element_by_id(dock.controls_id))
+    use close_button <- result.map(document.get_element_by_id(dock.close_id))
 
-      document.add_event_listener(
-        "keydown",
-        fn(event: Event(UIEvent(KeyboardEvent))) {
-          case event.key(event), event.is_composing(event) {
-            "Escape", False ->
-              close(
-                nav,
-                controls,
-                restore_focus: element.matches(nav, ":focus-within"),
-              )
-            _, _ -> Nil
-          }
-        },
-      )
-      document.add_event_listener("pointerdown", fn(event: Event(Nil)) {
+    element.query_selector_all(controls, "button[aria-controls]")
+    |> array.to_list
+    |> list.each(fn(trigger) {
+      let _ =
+        element.add_event_listener(trigger, "click", fn(_) {
+          open(nav, controls, trigger)
+        })
+      Nil
+    })
+    let _ =
+      element.add_event_listener(close_button, "click", fn(_) {
+        close(nav, controls, restore_focus: True)
+      })
+    let _ =
+      element.add_event_listener(nav, "click", fn(event) {
         case element.cast(event.target(event)) {
           Ok(target) ->
-            case element.contains(nav, target) {
-              True -> Nil
-              False -> close(nav, controls, restore_focus: False)
+            case element.closest(target, "dialog a") {
+              Ok(_) -> close(nav, controls, restore_focus: False)
+              Error(Nil) -> Nil
             }
           Error(_) -> Nil
         }
       })
-    }
-    _, _, _ -> Nil
+
+    document.add_event_listener(
+      "keydown",
+      fn(event: Event(UIEvent(KeyboardEvent))) {
+        case event.key(event), event.is_composing(event) {
+          "Escape", False ->
+            close(
+              nav,
+              controls,
+              restore_focus: element.matches(nav, ":focus-within"),
+            )
+          _, _ -> Nil
+        }
+      },
+    )
+    document.add_event_listener("pointerdown", fn(event: Event(Nil)) {
+      case element.cast(event.target(event)) {
+        Ok(target) ->
+          case element.contains(nav, target) {
+            True -> Nil
+            False -> close(nav, controls, restore_focus: False)
+          }
+        Error(_) -> Nil
+      }
+    })
   }
+  Nil
 }
 
 fn open(nav: Element, controls: Element, trigger: Element) -> Nil {

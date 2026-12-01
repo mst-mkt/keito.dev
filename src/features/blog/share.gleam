@@ -1,5 +1,5 @@
 import components/button
-import components/icons
+import components/icons.{type Icon}
 import features/blog/post.{type Post}
 import gleam/uri
 import layouts/base
@@ -106,13 +106,9 @@ fn page_url(entry: Post) -> String {
   base.origin <> post.page_path(entry.slug)
 }
 
-fn view_link(
-  label: String,
-  href: String,
-  icon: fn(List(Attribute(msg))) -> Element(msg),
-) -> Element(msg) {
+fn view_link(label: String, href: String, icon: Icon(msg)) -> Element(msg) {
   icon_button()
-  |> button.link(
+  |> button.view_link(
     href,
     [
       attribute.target("_blank"),

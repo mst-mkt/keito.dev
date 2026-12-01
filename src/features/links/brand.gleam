@@ -1,11 +1,9 @@
-import components/icons
+import components/icons.{type Icon}
 import gleam/list
 import gleam/option
 import gleam/result
 import gleam/string
 import gleam/uri
-import lustre/attribute.{type Attribute}
-import lustre/element.{type Element}
 
 pub type Brand {
   ArchLinux
@@ -56,7 +54,7 @@ pub fn from_url(url: String) -> Result(Brand, Nil) {
   })
 }
 
-pub fn icon(url: String) -> fn(List(Attribute(msg))) -> Element(msg) {
+pub fn icon(url: String) -> Icon(msg) {
   case from_url(url) {
     Ok(ArchLinux) -> icons.arch_linux
     Ok(GitHub) -> icons.github
