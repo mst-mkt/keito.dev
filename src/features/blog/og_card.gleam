@@ -1,11 +1,14 @@
 import budoux
 import features/blog/post.{type Post}
 import gleam/int
+import gleam/io
+import gleam/javascript/promise.{type Promise}
 import gleam/option.{type Option, None, Some}
 import gleam/string
 import gleam/uri
-import lib/og_image
+import hinoto/body.{type JsTypedArray}
 import lib/story.{type Story}
+import lib/takumi
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
@@ -13,6 +16,14 @@ import lustre/element/html
 pub type OgCard {
   OgCard(title: String, emoji: String, description: Option(String))
 }
+
+const width = 1200
+
+const height = 630
+
+const scale = 2
+
+const font = "Noto Sans JP"
 
 const color_bg = "oklch(0.98 0 0)"
 
@@ -46,7 +57,23 @@ pub fn to_query(card: OgCard) -> String {
   ])
 }
 
-pub fn view(card: OgCard) -> Element(Nil) {
+pub fn render(card: OgCard) -> Promise(Result(JsTypedArray, Nil)) {
+  takumi.render(
+    element.to_string(view(card)),
+    width: width * scale,
+    height: height * scale,
+    device_pixel_ratio: scale,
+    fonts: takumi.google_fonts(font, [400, 500, 700]),
+    throw_on_image_error: False,
+  )
+  |> promise.map(Ok)
+  |> promise.rescue(fn(error) {
+    io.println_error("og card: " <> string.inspect(error))
+    Error(Nil)
+  })
+}
+
+fn view(card: OgCard) -> Element(Nil) {
   let description = case card.description {
     Some("") -> None
     description -> description
@@ -68,7 +95,7 @@ pub fn view(card: OgCard) -> Element(Nil) {
         #("padding", "72px 96px 64px"),
         #("background-color", color_bg),
         #("color", color_fg),
-        #("font-family", og_image.font),
+        #("font-family", font),
       ]),
     ],
     [

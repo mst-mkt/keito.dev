@@ -11,7 +11,6 @@ import gleam/result
 import hinoto/body.{type Body, type JsTypedArray}
 import layouts/base
 import lib/duration
-import lib/og_image
 import pages/not_found
 import platform/cloudflare/cache
 import platform/cloudflare/execution_context
@@ -54,7 +53,7 @@ pub fn preview(req: Request(Body)) -> Promise(Response(Body)) {
       description: param("description") |> option.from_result,
     )
 
-  og_image.render(og_card.view(card)) |> promise.map(respond_png)
+  og_card.render(card) |> promise.map(respond_png)
 }
 
 fn render_cached(
@@ -69,7 +68,7 @@ fn render_cached(
   case cached {
     Ok(png) -> promise.resolve(Ok(png))
     Error(Nil) -> {
-      use rendered <- promise.map(og_image.render(og_card.view(card)))
+      use rendered <- promise.map(og_card.render(card))
 
       case rendered {
         Ok(png) ->
