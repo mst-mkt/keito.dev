@@ -6,7 +6,7 @@ import lib/cn.{cn}
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
-import site
+import routes
 
 pub const copy_id = "share-copy"
 
@@ -103,7 +103,7 @@ pub fn intent_url(endpoint: String, entry: Post) -> String {
 }
 
 fn page_url(entry: Post) -> String {
-  site.origin <> post.page_path(entry.slug)
+  routes.to_url(routes.BlogSlug(entry.slug))
 }
 
 fn view_link(label: String, href: String, icon: Icon(msg)) -> Element(msg) {

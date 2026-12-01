@@ -3,6 +3,7 @@ import gleam/option.{type Option, None, Some}
 import gleam/result
 import gleam/string
 import gleam/uri
+import routes
 
 pub type Link {
   Link(id: String, name: String, url: String)
@@ -20,42 +21,14 @@ pub const empty_draft = Draft(id: "", name: "", url: "")
 
 pub const no_errors = Errors(id: None, name: None, url: None)
 
-pub const list_path = "/links"
-
-const admin_path = "/_"
-
-pub const new_path = admin_path <> list_path <> "/new"
-
-pub const origin = "https://keito.dev"
-
 const id_characters = "abcdefghijklmnopqrstuvwxyz0123456789-_."
 
 const reserved_ids = ["new", ".", ".."]
 
 const unsafe_characters = " \"<>\\^`{|}"
 
-pub fn page_path(id: String) -> String {
-  list_path <> "/" <> id
-}
-
-pub fn edit_path(id: String) -> String {
-  admin_path <> page_path(id) <> "/edit"
-}
-
-pub fn delete_path(id: String) -> String {
-  admin_path <> page_path(id) <> "/delete"
-}
-
-pub fn wallet_path(id: String) -> String {
-  page_path(id) <> "/wallet"
-}
-
-pub fn redirect_path(id: String) -> String {
-  "/l/" <> id
-}
-
 pub fn short_url(id: String) -> String {
-  origin <> redirect_path(id)
+  routes.to_url(routes.LId(id))
 }
 
 pub fn display_url(url: String) -> String {

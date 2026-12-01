@@ -7,6 +7,7 @@ import gleam/time/calendar.{type Date, Date}
 import gleam/time/duration.{type Duration}
 import gleam/uri
 import lib/date
+import routes
 
 pub type Post {
   Post(
@@ -24,21 +25,9 @@ pub type Event {
   Event(name: String, url: String)
 }
 
-pub const list_path = "/blog"
-
-pub const feed_path = "/blog/atom.xml"
-
-pub fn page_path(slug: String) -> String {
-  list_path <> "/" <> slug
-}
-
-pub fn og_image_path(slug: String) -> String {
-  page_path(slug) <> "/og.png"
-}
-
 pub fn image_url(slug: String, src: String) -> String {
   case src {
-    "./" <> path -> page_path(slug) <> "/" <> path
+    "./" <> path -> routes.to_path(routes.BlogSlugImage(slug, path))
     _ -> src
   }
 }

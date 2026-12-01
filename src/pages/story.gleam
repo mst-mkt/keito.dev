@@ -1,25 +1,23 @@
 import components/icons
 import gleam/http.{Get}
-import gleam/http/request.{type Request}
-import gleam/http/response.{type Response}
+import gleam/http/request
 import gleam/int
 import gleam/javascript/array.{type Array}
-import gleam/javascript/promise.{type Promise}
+import gleam/javascript/promise
 import gleam/list
 import gleam/result
 import gleam/string
 import gleam/uri
-import hinoto/body.{type Body}
 import layouts/base
 import lib/cn.{cn}
 import lib/story.{type Module, type Route, type Story, Canvas, Docs, Show}
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
-import pages/not_found
 import server/context.{type Context}
-import server/middleware
+import server/failure.{NotFound}
 import server/respond
+import server/route
 
 const viewport_param = "viewport"
 
@@ -65,23 +63,21 @@ type NavModule {
 @external(javascript, "virtual:stories", "modules")
 fn story_modules() -> Array(Module)
 
-pub fn handle(
-  req: Request(Body),
-  context: Context,
-  segments: List(String),
-) -> Promise(Response(Body)) {
-  use <- middleware.require_methods(req, [Get])
-  let modules = array.to_list(story_modules())
-  let query = request.get_query(req) |> result.unwrap([])
+pub fn route() -> route.Route(Context, List(String)) {
+  route.new()
+  |> route.on(Get, fn(context: Context, segments) {
+    let modules = array.to_list(story_modules())
+    let query = request.get_query(context.request) |> result.unwrap([])
 
-  case segments, modules, story.resolve(modules, segments) {
-    _, [], _ -> not_found.handle(req, context)
-    [], [#(module, _), ..], _ ->
-      promise.resolve(respond.redirect(302, story.docs_path(module)))
-    _, _, Ok(resolved) ->
-      promise.resolve(respond.html(200, view(modules, resolved, query)))
-    _, _, Error(Nil) -> promise.resolve(respond.redirect(302, "/story"))
-  }
+    promise.resolve(case segments, modules, story.resolve(modules, segments) {
+      _, [], _ -> Error(NotFound)
+      [], [#(module, _), ..], _ ->
+        Ok(respond.redirect(302, to: story.docs_path(module)))
+      _, _, Ok(resolved) ->
+        Ok(respond.content(200, respond.Html(view(modules, resolved, query))))
+      _, _, Error(Nil) -> Ok(respond.redirect(302, to: "/story"))
+    })
+  })
 }
 
 fn view(
