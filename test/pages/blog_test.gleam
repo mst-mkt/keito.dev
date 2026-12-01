@@ -1,5 +1,6 @@
 import features/blog/post.{Post}
 import gleam/option.{None}
+import gleam/time/calendar.{Date, January, November}
 import pages/blog
 
 pub fn markdown_view_test() {
@@ -9,7 +10,7 @@ pub fn markdown_view_test() {
       title: "B",
       emoji: "🧶",
       description: None,
-      published_at: "2025-11-15",
+      published_at: Date(2025, November, 15),
       updated_at: None,
       event: None,
     ),
@@ -18,7 +19,7 @@ pub fn markdown_view_test() {
       title: "A",
       emoji: "🧶",
       description: None,
-      published_at: "2025-01-01",
+      published_at: Date(2025, January, 1),
       updated_at: None,
       event: None,
     ),

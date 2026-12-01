@@ -10,12 +10,15 @@ import features/blog/store.{type Article}
 import gleam/http.{Get}
 import gleam/http/request.{type Request}
 import gleam/http/response.{type Response}
+import gleam/int
 import gleam/javascript/promise.{type Promise}
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/time/calendar.{type Date}
 import hinoto/body.{type Body}
 import layouts/base
 import lib/cn.{cn}
+import lib/date
 import lib/json_ld
 import lib/ogp
 import lustre/attribute.{type Attribute}
@@ -141,8 +144,13 @@ fn view_meta(entry: Post, og_image: String) -> List(Element(Nil)) {
   option.values([
     Some(ogp.property("og:type", "article")),
     Some(ogp.property("og:url", base.origin <> post.page_path(entry.slug))),
-    Some(ogp.property("article:published_time", entry.published_at)),
-    option.map(entry.updated_at, ogp.property("article:modified_time", _)),
+    Some(ogp.property(
+      "article:published_time",
+      date.to_string(entry.published_at),
+    )),
+    option.map(entry.updated_at, fn(updated_at) {
+      ogp.property("article:modified_time", date.to_string(updated_at))
+    }),
     option.map(entry.description, fn(description) {
       html.meta([attribute.name("description"), attribute.content(description)])
     }),
@@ -154,8 +162,8 @@ fn view_meta(entry: Post, og_image: String) -> List(Element(Nil)) {
           url: base.origin <> post.page_path(entry.slug),
           image: og_image,
           language: "ja",
-          published_at: entry.published_at,
-          modified_at: post.last_updated(entry),
+          published_at: date.to_string(entry.published_at),
+          modified_at: date.to_string(post.last_updated(entry)),
           description: entry.description,
           author: json_ld.PersonReference(
             id: base.origin <> "/#person",
@@ -224,13 +232,20 @@ fn view_header(entry: Post, event_card: Element(Nil)) -> Element(Nil) {
 fn view_date(
   icon: fn(List(Attribute(Nil))) -> Element(Nil),
   label: String,
-  value: String,
+  value: Date,
 ) -> Element(Nil) {
   html.span([attribute.class("flex items-baseline gap-x-2")], [
     icon([attribute.aria_hidden(True), attribute.class("size-4 cap-center")]),
     html.span([attribute.class("sr-only")], [html.text(label)]),
-    html.time([attribute.attribute("datetime", value)], [
-      html.text(post.display_date(value)),
+    html.time([attribute.attribute("datetime", date.to_string(value))], [
+      html.text(
+        int.to_string(value.year)
+        <> "年"
+        <> int.to_string(calendar.month_to_int(value.month))
+        <> "月"
+        <> int.to_string(value.day)
+        <> "日",
+      ),
     ]),
   ])
 }

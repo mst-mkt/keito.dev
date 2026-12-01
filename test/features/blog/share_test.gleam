@@ -1,6 +1,7 @@
 import features/blog/post.{Post}
 import features/blog/share
 import gleam/option.{None}
+import gleam/time/calendar.{Date, November}
 
 pub fn intent_url_encodes_query_test() {
   let entry =
@@ -9,7 +10,7 @@ pub fn intent_url_encodes_query_test() {
       title: "a+b&c",
       emoji: "🧶",
       description: None,
-      published_at: "2025-11-15",
+      published_at: Date(2025, November, 15),
       updated_at: None,
       event: None,
     )

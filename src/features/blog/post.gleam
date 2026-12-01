@@ -3,9 +3,10 @@ import gleam/int
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/order
-import gleam/result
-import gleam/string
+import gleam/time/calendar.{type Date, Date}
+import gleam/time/duration.{type Duration}
 import gleam/uri
+import lib/date
 
 pub type Post {
   Post(
@@ -13,8 +14,8 @@ pub type Post {
     title: String,
     emoji: String,
     description: Option(String),
-    published_at: String,
-    updated_at: Option(String),
+    published_at: Date,
+    updated_at: Option(Date),
     event: Option(Event),
   )
 }
@@ -51,11 +52,11 @@ pub fn decoder() -> Decoder(Post) {
     None,
     decode.map(decode.string, Some),
   )
-  use published_at <- decode.field("publishedAt", decode.string)
+  use published_at <- decode.field("publishedAt", date_decoder())
   use updated_at <- decode.optional_field(
     "updatedAt",
     None,
-    decode.map(decode.string, Some),
+    decode.map(date_decoder(), Some),
   )
   use event <- decode.optional_field(
     "event",
@@ -74,6 +75,15 @@ pub fn decoder() -> Decoder(Post) {
   ))
 }
 
+fn date_decoder() -> Decoder(Date) {
+  use text <- decode.then(decode.string)
+
+  case date.parse(text) {
+    Ok(parsed) -> decode.success(parsed)
+    Error(Nil) -> decode.failure(Date(1970, calendar.January, 1), "Date")
+  }
+}
+
 fn event_decoder() -> Decoder(Event) {
   use name <- decode.field("name", decode.string)
   use url <- decode.field("url", decode.string)
@@ -81,39 +91,20 @@ fn event_decoder() -> Decoder(Event) {
   decode.success(Event(name:, url:))
 }
 
-pub fn last_updated(entry: Post) -> String {
+pub fn utc_offset() -> Duration {
+  duration.hours(9)
+}
+
+pub fn last_updated(entry: Post) -> Date {
   option.unwrap(entry.updated_at, entry.published_at)
 }
 
-pub fn recent(posts: List(Post), at today: String) -> List(Post) {
-  list.filter(posts, is_recent(_, today))
-}
+pub fn recent(posts: List(Post), at today: Date) -> List(Post) {
+  let one_year_ago = Date(..today, year: today.year - 1)
 
-fn is_recent(entry: Post, today: String) -> Bool {
-  string.compare(entry.published_at, one_year_before(today)) != order.Lt
-}
-
-fn one_year_before(date: String) -> String {
-  {
-    use #(year, rest) <- result.try(string.split_once(date, "-"))
-    use year <- result.map(int.parse(year))
-
-    int.to_string(year - 1) <> "-" <> rest
-  }
-  |> result.unwrap(date)
-}
-
-pub fn display_date(date: String) -> String {
-  case string.split(date, "-") |> list.try_map(int.parse) {
-    Ok([year, month, day]) ->
-      int.to_string(year)
-      <> "年"
-      <> int.to_string(month)
-      <> "月"
-      <> int.to_string(day)
-      <> "日"
-    _ -> date
-  }
+  list.filter(posts, fn(entry) {
+    calendar.naive_date_compare(entry.published_at, one_year_ago) != order.Lt
+  })
 }
 
 pub type EmojiFormat {
@@ -130,16 +121,12 @@ pub fn emoji_url(emoji: String, format: EmojiFormat) -> String {
   "https://serenity.keito.dev/" <> uri.percent_encode(emoji) <> path
 }
 
-pub fn group_by_year(posts: List(Post)) -> List(#(String, List(Post))) {
-  list.chunk(posts, year)
+pub fn group_by_year(posts: List(Post)) -> List(#(Int, List(Post))) {
+  list.chunk(posts, fn(entry) { entry.published_at.year })
   |> list.filter_map(fn(posts) {
     case posts {
-      [first, ..] -> Ok(#(year(first), posts))
+      [first, ..] -> Ok(#(first.published_at.year, posts))
       [] -> Error(Nil)
     }
   })
-}
-
-fn year(post: Post) -> String {
-  string.slice(post.published_at, 0, 4)
 }

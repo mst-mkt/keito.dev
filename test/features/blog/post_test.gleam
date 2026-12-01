@@ -1,8 +1,12 @@
 import features/blog/post.{type Post, Event, Post}
 import gleam/json
 import gleam/option.{None, Some}
+import gleam/result
+import gleam/time/calendar.{
+  type Date, Date, December, February, January, March, November,
+}
 
-fn new_post(slug: String, published_at: String) -> Post {
+fn new_post(slug: String, published_at: Date) -> Post {
   Post(
     slug:,
     title: slug,
@@ -41,8 +45,8 @@ pub fn decoder_test() {
       title: "A",
       emoji: "🛫",
       description: Some("B"),
-      published_at: "2025-11-15",
-      updated_at: Some("2025-12-07"),
+      published_at: Date(2025, November, 15),
+      updated_at: Some(Date(2025, December, 7)),
       event: Some(Event(name: "C", url: "https://example.com")),
     ))
 }
@@ -58,7 +62,7 @@ pub fn decoder_defaults_test() {
 
   let result = json.parse(body, post.decoder())
 
-  assert result == Ok(new_post("a", "2025-11-15"))
+  assert result == Ok(new_post("a", Date(2025, November, 15)))
 }
 
 pub fn image_url_test() {
@@ -67,46 +71,62 @@ pub fn image_url_test() {
     == "https://example.com/b.webp"
 }
 
-pub fn display_date_test() {
-  let date = "2025-12-07"
+pub fn decoder_rejects_invalid_date_test() {
+  let body =
+    json.object([
+      #("slug", json.string("a")),
+      #("title", json.string("a")),
+      #("publishedAt", json.string("2025-02-30")),
+    ])
+    |> json.to_string
 
-  let displayed = post.display_date(date)
+  let decoded = json.parse(body, post.decoder())
 
-  assert displayed == "2025年12月7日"
+  assert result.is_error(decoded)
 }
 
 pub fn group_by_year_test() {
   let posts = [
-    new_post("c", "2026-01-01"),
-    new_post("b", "2025-12-31"),
-    new_post("a", "2025-01-01"),
+    new_post("c", Date(2026, January, 1)),
+    new_post("b", Date(2025, December, 31)),
+    new_post("a", Date(2025, January, 1)),
   ]
 
   let groups = post.group_by_year(posts)
 
   assert groups
     == [
-      #("2026", [new_post("c", "2026-01-01")]),
-      #("2025", [new_post("b", "2025-12-31"), new_post("a", "2025-01-01")]),
+      #(2026, [new_post("c", Date(2026, January, 1))]),
+      #(2025, [
+        new_post("b", Date(2025, December, 31)),
+        new_post("a", Date(2025, January, 1)),
+      ]),
     ]
 }
 
 pub fn recent_test() {
   let posts = [
-    new_post("c", "2026-11-03"),
-    new_post("b", "2025-11-17"),
-    new_post("a", "2025-11-16"),
+    new_post("c", Date(2026, November, 3)),
+    new_post("b", Date(2025, November, 17)),
+    new_post("a", Date(2025, November, 16)),
   ]
 
-  let recent = post.recent(posts, at: "2026-11-17")
+  let recent = post.recent(posts, at: Date(2026, November, 17))
 
-  assert recent == [new_post("c", "2026-11-03"), new_post("b", "2025-11-17")]
+  assert recent
+    == [
+      new_post("c", Date(2026, November, 3)),
+      new_post("b", Date(2025, November, 17)),
+    ]
 }
 
 pub fn recent_leap_day_test() {
-  let posts = [new_post("b", "2027-03-01"), new_post("a", "2027-02-28")]
+  let posts = [
+    new_post("b", Date(2027, March, 1)),
+    new_post("a", Date(2027, February, 28)),
+  ]
 
-  let recent = post.recent(posts, at: "2028-02-29")
+  let recent = post.recent(posts, at: Date(2028, February, 29))
 
-  assert recent == [new_post("b", "2027-03-01")]
+  assert recent == [new_post("b", Date(2027, March, 1))]
 }

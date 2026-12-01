@@ -1,6 +1,7 @@
 import features/blog/feed
 import features/blog/post.{Post}
 import gleam/option.{None, Some}
+import gleam/time/calendar.{Date, December, January, November}
 
 pub fn atom_test() {
   let posts = [
@@ -9,8 +10,8 @@ pub fn atom_test() {
       title: "B",
       emoji: "🧶",
       description: Some("B & C"),
-      published_at: "2025-11-15",
-      updated_at: Some("2025-12-07"),
+      published_at: Date(2025, November, 15),
+      updated_at: Some(Date(2025, December, 7)),
       event: None,
     ),
     Post(
@@ -18,7 +19,7 @@ pub fn atom_test() {
       title: "A",
       emoji: "🧶",
       description: None,
-      published_at: "2025-01-01",
+      published_at: Date(2025, January, 1),
       updated_at: None,
       event: None,
     ),

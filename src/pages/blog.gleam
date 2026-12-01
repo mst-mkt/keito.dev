@@ -8,6 +8,7 @@ import features/blog/store
 import gleam/http.{Get}
 import gleam/http/request.{type Request}
 import gleam/http/response.{type Response}
+import gleam/int
 import gleam/javascript/promise.{type Promise}
 import gleam/list
 import hinoto/body.{type Body}
@@ -95,7 +96,7 @@ fn view(context: Context, posts: List(Post)) -> Element(Nil) {
   )
 }
 
-fn view_year(group: #(String, List(Post))) -> Element(Nil) {
+fn view_year(group: #(Int, List(Post))) -> Element(Nil) {
   let #(year, posts) = group
 
   html.section([attribute.class("grid gap-y-4")], [
@@ -105,7 +106,7 @@ fn view_year(group: #(String, List(Post))) -> Element(Nil) {
           "flex items-center gap-x-4 text-sm text-subtle after:h-px after:flex-1 after:bg-border",
         ),
       ],
-      [html.text(year)],
+      [html.text(int.to_string(year))],
     ),
     html.ul([attribute.class("grid gap-y-3")], list.map(posts, post_row.view)),
   ])

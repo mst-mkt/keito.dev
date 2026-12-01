@@ -16,6 +16,7 @@ import gleam/string
 import hinoto/body.{type Body}
 import layouts/base
 import lib/cn.{cn}
+import lib/date
 import lib/emoji
 import lib/json_ld
 import lib/md
@@ -25,7 +26,7 @@ import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 import pages/sitemap
-import plinth/javascript/date
+
 import server/context.{type Context}
 import server/format.{Html, Markdown, Terminal}
 import server/middleware
@@ -79,7 +80,7 @@ pub fn handle(req: Request(Body), context: Context) -> Promise(Response(Body)) {
 
 fn recent_posts(context: Context) -> Promise(List(Post)) {
   use posts <- promise.map(blog_store.list(context))
-  let today = date.to_iso_string(date.now()) |> string.slice(0, 10)
+  let today = date.today(post.utc_offset())
 
   result.unwrap(posts, [])
   |> post.recent(at: today)

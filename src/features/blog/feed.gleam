@@ -1,8 +1,9 @@
 import features/blog/post.{type Post}
 import gleam/list
 import gleam/option.{None, Some}
-import gleam/string
+import gleam/time/calendar.{type Date}
 import layouts/base
+import lib/date
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
@@ -18,7 +19,8 @@ pub fn link() -> Element(msg) {
 
 pub fn atom(posts: List(Post)) -> String {
   let url = base.origin <> post.list_path
-  let updated = list.map(posts, post.last_updated) |> list.max(string.compare)
+  let updated =
+    list.map(posts, post.last_updated) |> list.max(calendar.naive_date_compare)
   let feed =
     node("feed", [], [
       text_node("title", "keito.dev"),
@@ -59,8 +61,8 @@ fn entry_node(entry: Post) -> Element(msg) {
   ])
 }
 
-fn timestamp(date: String) -> String {
-  date <> "T00:00:00+09:00"
+fn timestamp(value: Date) -> String {
+  date.to_rfc3339(value, post.utc_offset())
 }
 
 fn node(

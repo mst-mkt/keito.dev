@@ -10,6 +10,7 @@ import gleam/list
 import gleam/option.{type Option, None, Some}
 import hinoto/body.{type Body}
 import layouts/base
+import lib/date
 import lustre/element.{type Element}
 import server/context.{type Context}
 import server/middleware
@@ -33,7 +34,10 @@ pub fn xml(posts: List(Post)) -> String {
     |> list.map(url_node(_, None))
   let post_urls =
     list.map(posts, fn(entry) {
-      url_node(post.page_path(entry.slug), Some(post.last_updated(entry)))
+      url_node(
+        post.page_path(entry.slug),
+        Some(date.to_string(post.last_updated(entry))),
+      )
     })
   let urlset = node("urlset", list.append(page_urls, post_urls))
 
