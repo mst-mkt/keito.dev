@@ -11,7 +11,7 @@ import gleam/option.{type Option, None, Some}
 import hinoto/body.{type Body}
 import layouts/base
 import lib/date
-import lustre/element.{type Element}
+import lib/xml as xml_builder
 import server/context.{type Context}
 import server/middleware
 import server/respond
@@ -39,30 +39,20 @@ pub fn xml(posts: List(Post)) -> String {
         Some(date.to_string(post.last_updated(entry))),
       )
     })
-  let urlset = node("urlset", list.append(page_urls, post_urls))
 
-  "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" <> element.to_string(urlset)
-}
-
-fn url_node(path: String, lastmod: Option(String)) -> Element(msg) {
-  node("url", [
-    text_node("loc", base.origin <> path),
-    case lastmod {
-      Some(lastmod) -> text_node("lastmod", lastmod)
-      None -> element.none()
-    },
-  ])
-}
-
-fn node(tag: String, children: List(Element(msg))) -> Element(msg) {
-  element.namespaced(
-    "http://www.sitemaps.org/schemas/sitemap/0.9",
-    tag,
-    [],
-    children,
+  xml_builder.element(
+    "urlset",
+    [#("xmlns", "http://www.sitemaps.org/schemas/sitemap/0.9")],
+    list.append(page_urls, post_urls),
   )
+  |> xml_builder.document
 }
 
-fn text_node(tag: String, text: String) -> Element(msg) {
-  node(tag, [element.text(text)])
+fn url_node(path: String, lastmod: Option(String)) -> xml_builder.Node {
+  xml_builder.element("url", [], [
+    xml_builder.text_element("loc", base.origin <> path),
+    ..option.values([
+      option.map(lastmod, xml_builder.text_element("lastmod", _)),
+    ])
+  ])
 }
