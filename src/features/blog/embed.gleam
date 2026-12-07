@@ -1,6 +1,7 @@
 import components/text_link
 import features/blog/embed/api/github_permalink as github_permalink_api
 import features/blog/embed/api/github_repository as github_repository_api
+import features/blog/embed/api/hex_package as hex_package_api
 import features/blog/embed/api/link_card as link_card_api
 import features/blog/embed/api/npm_package as npm_package_api
 import features/blog/embed/api/slide as slide_api
@@ -11,7 +12,7 @@ import features/blog/embed/components/github_permalink.{
 }
 import features/blog/embed/components/github_repository
 import features/blog/embed/components/link_card
-import features/blog/embed/components/npm_package
+import features/blog/embed/components/package
 import features/blog/embed/components/slide
 import features/blog/embed/components/tweet
 import features/blog/embed/components/youtube
@@ -44,11 +45,12 @@ pub type Embed {
   Docswell(url: String)
   YouTube(url: String)
   NpmPackage(url: String, name: String)
+  HexPackage(url: String, name: String)
 }
 
 const tags = [
   "LinkCard", "GitHubRepository", "GitHubPermalink", "Tweet", "SpeakerDeck",
-  "Docswell", "YouTube", "NpmPackage",
+  "Docswell", "YouTube", "NpmPackage", "HexPackage",
 ]
 
 pub fn from_tag(
@@ -106,6 +108,7 @@ fn parse(
       Ok(NpmPackage(url:, name: scope <> "/" <> name))
     "NpmPackage", "www.npmjs.com", ["package", name] ->
       Ok(NpmPackage(url:, name:))
+    "HexPackage", "hex.pm", ["packages", name] -> Ok(HexPackage(url:, name:))
     _, _, _ -> Error(Nil)
   }
 }
@@ -144,7 +147,9 @@ pub fn try_view(
     Docswell(url:) -> render(slide_api.docswell(context, url), url, slide.view)
     YouTube(url:) -> render(youtube_api.fetch(context, url), url, youtube.view)
     NpmPackage(url:, name:) ->
-      render(npm_package_api.fetch(context, url, name), url, npm_package.view)
+      render(npm_package_api.fetch(context, url, name), url, package.view)
+    HexPackage(url:, name:) ->
+      render(hex_package_api.fetch(context, url, name), url, package.view)
   }
 }
 

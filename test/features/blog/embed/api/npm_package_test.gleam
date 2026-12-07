@@ -1,5 +1,5 @@
 import features/blog/embed/api/npm_package as api
-import features/blog/embed/components/npm_package.{Package}
+import features/blog/embed/components/package.{Npm, Package}
 import gleam/json
 import gleam/option.{None, Some}
 
@@ -21,6 +21,7 @@ pub fn decoder_reads_package_with_downloads_test() {
 
   assert result
     == Ok(Package(
+      registry: Npm,
       url:,
       name: "@mst-mkt/mixi2-application-sdk-ts",
       version: "1.0.1",

@@ -7,8 +7,14 @@ import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 
+pub type Registry {
+  Npm
+  Hex
+}
+
 pub type Package {
   Package(
+    registry: Registry,
     url: String,
     name: String,
     version: String,
@@ -27,6 +33,7 @@ pub fn view(package: Package) -> Element(msg) {
     ],
     [
       html.p([attribute.class("flex items-baseline gap-x-2 text-sm")], [
+        logo(package.registry),
         html.span([attribute.class("truncate font-bold")], [
           html.text(package.name),
         ]),
@@ -64,15 +71,38 @@ pub fn view(package: Package) -> Element(msg) {
   )
 }
 
+fn logo(registry: Registry) -> Element(msg) {
+  case registry {
+    Hex ->
+      icons.hex([
+        attribute.aria_hidden(True),
+        attribute.class("size-4 shrink-0 cap-center"),
+      ])
+    Npm -> element.none()
+  }
+}
+
 @internal
 pub fn stories() -> List(Story) {
-  let package =
+  let npm =
     Package(
+      registry: Npm,
       url: "https://www.npmjs.com/package/@mst-mkt/mixi2-application-sdk-ts",
       name: "@mst-mkt/mixi2-application-sdk-ts",
       version: "1.0.1",
       description: Some("mixi2 Application SDK for TypeScript (Unofficial)"),
       downloads: 40,
+    )
+  let hex =
+    Package(
+      registry: Hex,
+      url: "https://hex.pm/packages/budoux",
+      name: "budoux",
+      version: "1.0.0",
+      description: Some(
+        "Gleam port of BudouX, a standalone, small, and language-neutral phrase segmenter that provides beautiful and legible line breaks",
+      ),
+      downloads: 26,
     )
   let new = fn(variant, package: Package) {
     story.new(variant, {
@@ -93,12 +123,13 @@ pub fn stories() -> List(Story) {
   }
 
   [
-    new("default", package),
-    new("without-description", Package(..package, description: None)),
+    new("npm", npm),
+    new("hex", hex),
+    new("without-description", Package(..hex, description: None)),
     new(
       "long-text",
       Package(
-        ..package,
+        ..npm,
         name: "@"
           <> string.repeat("long-", 6)
           <> "scope/"

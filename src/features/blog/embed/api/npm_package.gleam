@@ -1,6 +1,6 @@
 import features/blog/embed/api/cache
 import features/blog/embed/api/remote
-import features/blog/embed/components/npm_package.{type Package, Package}
+import features/blog/embed/components/package.{type Package, Npm, Package}
 import gleam/dynamic/decode.{type Decoder}
 import gleam/javascript/promise.{type Promise}
 import gleam/option.{None}
@@ -43,5 +43,12 @@ pub fn decoder(url: String, downloads: Int) -> Decoder(Package) {
     decode.optional(decode.string),
   )
 
-  decode.success(Package(url:, name:, version:, description:, downloads:))
+  decode.success(Package(
+    registry: Npm,
+    url:,
+    name:,
+    version:,
+    description:,
+    downloads:,
+  ))
 }

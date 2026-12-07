@@ -1,6 +1,6 @@
 import features/blog/embed.{
-  Docswell, GitHubPermalink, GitHubRepository, LinkCard, NpmPackage, SpeakerDeck,
-  Tweet, YouTube,
+  Docswell, GitHubPermalink, GitHubRepository, HexPackage, LinkCard, NpmPackage,
+  SpeakerDeck, Tweet, YouTube,
 }
 import features/blog/embed/components/github_permalink.{Range, WholeFile}
 import gleam/list
@@ -110,6 +110,25 @@ pub fn npm_package_reads_scoped_name_test() {
 
   assert result
     == Ok(NpmPackage(url:, name: "@mst-mkt/mixi2-application-sdk-ts"))
+}
+
+pub fn hex_package_reads_name_test() {
+  let url = "https://hex.pm/packages/budoux"
+
+  let result = embed.from_tag("HexPackage", [#("url", url)])
+
+  assert result == Ok(HexPackage(url:, name: "budoux"))
+}
+
+pub fn hex_package_version_url_is_rejected_test() {
+  let url = "https://hex.pm/packages/budoux/1.0.0"
+
+  let result = embed.from_tag("HexPackage", [#("url", url)])
+
+  assert result
+    == Error(
+      "<HexPackage> does not support https://hex.pm/packages/budoux/1.0.0.",
+    )
 }
 
 pub fn embed_requires_url_attribute_test() {
