@@ -3,6 +3,7 @@ import features/blog/highlight.{type Token}
 import gleam/int
 import gleam/list
 import gleam/string
+import lib/cn.{cn}
 import lib/story.{type Story}
 import lustre/attribute
 import lustre/element.{type Element}
@@ -80,24 +81,38 @@ pub fn view(permalink: Permalink) -> Element(msg) {
       ),
       html.div(
         [
+          attribute.tabindex(0),
+          attribute.aria_label(permalink.path),
           attribute.class(
-            "flex scrollbar-thin overflow-x-auto font-mono text-xs/5",
+            cn([
+              "max-h-128 scrollbar-thin overflow-auto font-mono text-xs/5",
+              "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-fg",
+              "before:sticky before:top-0 before:left-0 before:z-1 before:block before:h-3 before:bg-linear-to-b before:from-bg",
+              "after:sticky after:bottom-0 after:left-0 after:z-1 after:block after:h-3 after:bg-linear-to-t after:from-bg",
+            ]),
           ),
         ],
         [
-          html.div(
-            [
-              attribute.aria_hidden(True),
-              attribute.class(
-                "sticky left-0 shrink-0 bg-bg py-3 pr-3 pl-4 text-right text-subtle select-none",
+          html.div([attribute.class("flex w-max min-w-full")], [
+            html.div(
+              [
+                attribute.aria_hidden(True),
+                attribute.class(
+                  "sticky left-0 shrink-0 bg-bg pr-3 pl-4 text-right text-subtle select-none",
+                ),
+              ],
+              int.range(
+                from: end,
+                to: start - 1,
+                with: [],
+                run: fn(lines, line) {
+                  [html.div([], [html.text(int.to_string(line))]), ..lines]
+                },
               ),
-            ],
-            int.range(from: end, to: start - 1, with: [], run: fn(lines, line) {
-              [html.div([], [html.text(int.to_string(line))]), ..lines]
-            }),
-          ),
-          html.pre([attribute.class("shrink-0 py-3 pr-4")], [
-            html.code([], highlight.view(permalink.code)),
+            ),
+            html.pre([attribute.class("shrink-0 pr-4")], [
+              html.code([], highlight.view(permalink.code)),
+            ]),
           ]),
         ],
       ),
@@ -192,6 +207,12 @@ pub fn stories() -> List(Story) {
     new("default", "vite.config.ts", Range(38, 43), short),
     new("long-lines", "vite.config.ts", Range(14, 20), long),
     new("single-line", "entry/worker.ts", Range(5, 5), single),
+    new(
+      "whole-file",
+      "vite.config.ts",
+      WholeFile,
+      list.repeat(long, 8) |> string.join("\n"),
+    ),
     new(
       "long-path",
       string.repeat("long-directory/", 6) <> "long-file-name.ts",
