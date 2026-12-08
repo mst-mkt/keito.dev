@@ -5,6 +5,7 @@ import features/blog/embed/api/hex_package as hex_package_api
 import features/blog/embed/api/link_card as link_card_api
 import features/blog/embed/api/npm_package as npm_package_api
 import features/blog/embed/api/slide as slide_api
+import features/blog/embed/api/slidev as slidev_api
 import features/blog/embed/api/tweet as tweet_api
 import features/blog/embed/api/youtube as youtube_api
 import features/blog/embed/components/github_permalink.{
@@ -43,6 +44,7 @@ pub type Embed {
   Tweet(url: String, id: String)
   SpeakerDeck(url: String)
   Docswell(url: String)
+  Slidev(url: String, host: String)
   YouTube(url: String)
   NpmPackage(url: String, name: String)
   HexPackage(url: String, name: String)
@@ -50,7 +52,7 @@ pub type Embed {
 
 const tags = [
   "LinkCard", "GitHubRepository", "GitHubPermalink", "Tweet", "SpeakerDeck",
-  "Docswell", "YouTube", "NpmPackage", "HexPackage",
+  "Docswell", "Slidev", "YouTube", "NpmPackage", "HexPackage",
 ]
 
 pub fn from_tag(
@@ -98,6 +100,7 @@ fn parse(
     -> Ok(Tweet(url:, id:))
     "SpeakerDeck", "speakerdeck.com", [_, _] -> Ok(SpeakerDeck(url))
     "Docswell", "www.docswell.com", ["s", _, _] -> Ok(Docswell(url))
+    "Slidev", host, _ -> Ok(Slidev(url:, host:))
     "YouTube", "www.youtube.com", ["watch"]
     | "YouTube", "youtube.com", ["watch"]
     | "YouTube", "www.youtube.com", ["shorts", _]
@@ -145,6 +148,8 @@ pub fn try_view(
     SpeakerDeck(url:) ->
       render(slide_api.speaker_deck(context, url), url, slide.view)
     Docswell(url:) -> render(slide_api.docswell(context, url), url, slide.view)
+    Slidev(url:, host:) ->
+      render(slidev_api.fetch(context, url, host), url, slide.view)
     YouTube(url:) -> render(youtube_api.fetch(context, url), url, youtube.view)
     NpmPackage(url:, name:) ->
       render(npm_package_api.fetch(context, url, name), url, package.view)

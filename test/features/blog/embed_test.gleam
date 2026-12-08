@@ -1,6 +1,6 @@
 import features/blog/embed.{
   Docswell, GitHubPermalink, GitHubRepository, HexPackage, LinkCard, NpmPackage,
-  SpeakerDeck, Tweet, YouTube,
+  Slidev, SpeakerDeck, Tweet, YouTube,
 }
 import features/blog/embed/components/github_permalink.{Range, WholeFile}
 import gleam/list
@@ -68,6 +68,14 @@ pub fn docswell_accepts_slide_url_test() {
   let result = embed.from_tag("Docswell", [#("url", url)])
 
   assert result == Ok(Docswell(url))
+}
+
+pub fn slidev_accepts_any_host_test() {
+  let url = "https://talks.mk.gg/2026/vuefes-japan/1"
+
+  let result = embed.from_tag("Slidev", [#("url", url)])
+
+  assert result == Ok(Slidev(url:, host: "talks.mk.gg"))
 }
 
 pub fn youtube_accepts_video_urls_test() {
