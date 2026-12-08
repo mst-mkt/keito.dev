@@ -1,6 +1,6 @@
 import features/blog/embed.{
-  Docswell, GitHubPermalink, GitHubRepository, HexPackage, LinkCard, NpmPackage,
-  Slidev, SpeakerDeck, Tweet, YouTube,
+  Docswell, GitHubPermalink, GitHubRepository, HexPackage, Iframe, LinkCard,
+  NpmPackage, Slidev, SpeakerDeck, Tweet, YouTube,
 }
 import features/blog/embed/components/github_permalink.{Range, WholeFile}
 import gleam/list
@@ -126,6 +126,22 @@ pub fn hex_package_reads_name_test() {
   let result = embed.from_tag("HexPackage", [#("url", url)])
 
   assert result == Ok(HexPackage(url:, name: "budoux"))
+}
+
+pub fn iframe_defaults_to_16_by_9_test() {
+  let url = "https://the-vue-toolchain-reimagined.void.app/"
+
+  let result = embed.from_tag("Iframe", [#("url", url)])
+
+  assert result == Ok(Iframe(url:, aspect_ratio: "16 / 9"))
+}
+
+pub fn iframe_reads_aspect_ratio_test() {
+  let url = "https://the-vue-toolchain-reimagined.void.app/"
+
+  let result = embed.from_tag("Iframe", [#("url", url), #("aspect", "4/3")])
+
+  assert result == Ok(Iframe(url:, aspect_ratio: "4/3"))
 }
 
 pub fn hex_package_version_url_is_rejected_test() {

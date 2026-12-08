@@ -12,6 +12,7 @@ import features/blog/embed/components/github_permalink.{
   type Lines, Range, WholeFile,
 }
 import features/blog/embed/components/github_repository
+import features/blog/embed/components/iframe
 import features/blog/embed/components/link_card
 import features/blog/embed/components/package
 import features/blog/embed/components/slide
@@ -48,11 +49,12 @@ pub type Embed {
   YouTube(url: String)
   NpmPackage(url: String, name: String)
   HexPackage(url: String, name: String)
+  Iframe(url: String, aspect_ratio: String)
 }
 
 const tags = [
   "LinkCard", "GitHubRepository", "GitHubPermalink", "Tweet", "SpeakerDeck",
-  "Docswell", "Slidev", "YouTube", "NpmPackage", "HexPackage",
+  "Docswell", "Slidev", "YouTube", "NpmPackage", "HexPackage", "Iframe",
 ]
 
 pub fn from_tag(
@@ -72,7 +74,7 @@ pub fn from_tag(
   {
     use #(host, path, fragment) <- result.try(split(url))
 
-    parse(tag, url, host, path, fragment)
+    parse(tag, url, host, path, fragment, attributes)
   }
   |> result.replace_error(element <> " does not support " <> url <> ".")
 }
@@ -83,6 +85,7 @@ fn parse(
   host: String,
   path: List(String),
   fragment: Option(String),
+  attributes: List(#(String, String)),
 ) -> Result(Embed, Nil) {
   case tag, host, path {
     "LinkCard", _, _ -> Ok(LinkCard(url))
@@ -112,6 +115,12 @@ fn parse(
     "NpmPackage", "www.npmjs.com", ["package", name] ->
       Ok(NpmPackage(url:, name:))
     "HexPackage", "hex.pm", ["packages", name] -> Ok(HexPackage(url:, name:))
+    "Iframe", _, _ -> {
+      let aspect_ratio =
+        list.key_find(attributes, "aspect") |> result.unwrap("16 / 9")
+
+      Ok(Iframe(url:, aspect_ratio:))
+    }
     _, _, _ -> Error(Nil)
   }
 }
@@ -155,6 +164,8 @@ pub fn try_view(
       render(npm_package_api.fetch(context, url, name), url, package.view)
     HexPackage(url:, name:) ->
       render(hex_package_api.fetch(context, url, name), url, package.view)
+    Iframe(url:, aspect_ratio:) ->
+      promise.resolve(Ok(iframe.view(iframe.Iframe(url:, aspect_ratio:))))
   }
 }
 
