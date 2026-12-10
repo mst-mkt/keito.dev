@@ -45,6 +45,9 @@ pub fn view(slide: Slide) -> Element(msg) {
           html.p([attribute.class("line-clamp-3 text-lg/snug font-bold")], [
             html.text(title),
           ]),
+          html.p([attribute.class("text-xs text-subtle")], [
+            html.text("This site does not allow embedding."),
+          ]),
           html.p(
             [
               attribute.class(
