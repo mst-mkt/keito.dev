@@ -31,6 +31,8 @@ pub fn view(slide: Slide) -> Element(msg) {
       html.a(
         [
           attribute.href(url),
+          attribute.target("_blank"),
+          attribute.rel("noopener"),
           attribute.class(
             cn([
               "group flex h-50 w-full flex-col items-center justify-center gap-y-3 px-6 text-center",
