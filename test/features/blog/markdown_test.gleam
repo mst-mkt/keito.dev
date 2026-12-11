@@ -43,6 +43,22 @@ fn heading(id: String) -> String {
   <> "</a></h2>"
 }
 
+fn callout(
+  name: String,
+  label: String,
+  icon: icons.Icon(msg),
+  body: String,
+) -> String {
+  "<div data-callout=\""
+  <> name
+  <> "\" role=\"note\"><p>"
+  <> element.to_string(icon([attribute.aria_hidden(True)]))
+  <> label
+  <> "</p>"
+  <> body
+  <> "</div>"
+}
+
 pub fn embeds_are_collected_from_nested_blocks_test() {
   let markdown =
     "<LinkCard url=\"https://example.com/a\" />\n\n> <LinkCard url=\"https://example.com/b\" />\n\n<LinkCard />\n"
@@ -85,6 +101,68 @@ pub fn quoted_headings_share_id_numbering_test() {
     <> "<blockquote>"
     <> heading("heading-1")
     <> "</blockquote>"
+}
+
+pub fn each_alert_type_becomes_its_own_callout_test() {
+  let markdown =
+    "> [!NOTE]\n> a\n\n> [!TIP]\n> b\n\n> [!IMPORTANT]\n> c\n\n> [!WARNING]\n> d\n\n> [!CAUTION]\n> e\n"
+
+  use html <- promise.map(render(markdown))
+
+  assert html
+    == callout("note", "Note", icons.info_circle, "<p>a</p>")
+    <> callout("tip", "Tip", icons.light_bulb, "<p>b</p>")
+    <> callout("important", "Important", icons.chat_bubble_warning, "<p>c</p>")
+    <> callout("warning", "Warning", icons.warning_triangle, "<p>d</p>")
+    <> callout("caution", "Caution", icons.warning_hexagon, "<p>e</p>")
+}
+
+pub fn alert_marker_is_case_insensitive_test() {
+  let markdown = "> [!note]\n> a\n"
+
+  use html <- promise.map(render(markdown))
+
+  assert html == callout("note", "Note", icons.info_circle, "<p>a</p>")
+}
+
+pub fn alert_content_may_start_after_blank_line_test() {
+  let markdown = "> [!NOTE]\n>\n> a\n"
+
+  use html <- promise.map(render(markdown))
+
+  assert html == callout("note", "Note", icons.info_circle, "<p>a</p>")
+}
+
+pub fn alert_marker_followed_by_text_is_quote_test() {
+  let markdown = "> [!NOTE] a\n"
+
+  use html <- promise.map(render(markdown))
+
+  assert html == "<blockquote><p>[!NOTE] a</p></blockquote>"
+}
+
+pub fn alert_without_content_is_quote_test() {
+  let markdown = "> [!NOTE]\n"
+
+  use html <- promise.map(render(markdown))
+
+  assert html == "<blockquote><p>[!NOTE]</p></blockquote>"
+}
+
+pub fn unknown_alert_type_is_quote_test() {
+  let markdown = "> [!INFO]\n> a\n"
+
+  use html <- promise.map(render(markdown))
+
+  assert html == "<blockquote><p>[!INFO]\na</p></blockquote>"
+}
+
+pub fn nested_alert_is_quote_test() {
+  let markdown = "- > [!NOTE]\n  > a\n"
+
+  use html <- promise.map(render(markdown))
+
+  assert html == "<ul><li><blockquote><p>[!NOTE]\na</p></blockquote></li></ul>"
 }
 
 pub fn soft_break_between_japanese_is_removed_test() {

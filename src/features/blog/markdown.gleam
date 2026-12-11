@@ -1,5 +1,6 @@
 import components/icons
 import features/blog/embed.{type Embed}
+import features/blog/markdown/callout
 import features/blog/markdown/code
 import features/blog/markdown/heading.{type Ids}
 import features/blog/markdown/inline
@@ -36,6 +37,11 @@ type Renderer(msg) {
   )
 }
 
+type Parent {
+  Root
+  Nested(ListPack)
+}
+
 pub fn render(
   markdown: String,
   image: fn(String) -> inline.Image,
@@ -44,7 +50,7 @@ pub fn render(
   let document = parse(markdown)
   let view_inlines = inline.view(document, image, _)
   let renderer = Renderer(document:, view_inlines:, embed_view:)
-  let #(ids, blocks) = blocks_view(renderer, dict.new(), document.blocks, Loose)
+  let #(ids, blocks) = blocks_view(renderer, dict.new(), document.blocks, Root)
   let notes = footnotes(renderer, ids)
   use blocks <- promise.await(blocks)
   use notes <- promise.map(notes)
@@ -133,11 +139,11 @@ fn blocks_view(
   renderer: Renderer(msg),
   ids: Ids,
   blocks: List(Block),
-  pack: ListPack,
+  parent: Parent,
 ) -> #(Ids, Promise(List(Element(msg)))) {
   let #(ids, blocks) =
     list.map_fold(blocks, ids, fn(ids, block) {
-      block_view(renderer, ids, block, pack)
+      block_view(renderer, ids, block, parent)
     })
 
   #(ids, promise.await_list(blocks) |> promise.map(list.flatten))
@@ -147,7 +153,7 @@ fn block_view(
   renderer: Renderer(msg),
   ids: Ids,
   block: Block,
-  pack: ListPack,
+  parent: Parent,
 ) -> #(Ids, Promise(List(Element(msg)))) {
   case block {
     Heading(level:, inlines:, ..) -> {
@@ -157,9 +163,17 @@ fn block_view(
       #(ids, promise.resolve([heading]))
     }
     BlockQuote(blocks) -> {
-      let #(ids, blocks) = blocks_view(renderer, ids, blocks, Loose)
+      let alert = case parent {
+        Root -> callout.parse(blocks)
+        Nested(_) -> Error(Nil)
+      }
+      let #(container, blocks) = case alert {
+        Ok(#(kind, blocks)) -> #(callout.view(kind, _), blocks)
+        Error(Nil) -> #(html.blockquote([], _), blocks)
+      }
+      let #(ids, blocks) = blocks_view(renderer, ids, blocks, Nested(Loose))
 
-      #(ids, promise.map(blocks, fn(blocks) { [html.blockquote([], blocks)] }))
+      #(ids, promise.map(blocks, fn(blocks) { [container(blocks)] }))
     }
     BulletList(pack:, items:) -> {
       let #(ids, items) = items_view(renderer, ids, items, pack)
@@ -175,7 +189,7 @@ fn block_view(
 
       #(ids, promise.map(items, fn(items) { [html.ol(start, items)] }))
     }
-    Paragraph(inlines:, ..) -> #(ids, paragraph(renderer, inlines, pack))
+    Paragraph(inlines:, ..) -> #(ids, paragraph(renderer, inlines, parent))
     Code(lang:, text:) -> {
       let block = code.view(lang, text) |> promise.map(list.wrap)
 
@@ -200,7 +214,7 @@ fn items_view(
 ) -> #(Ids, Promise(List(Element(msg)))) {
   let #(ids, items) =
     list.map_fold(items, ids, fn(ids, item) {
-      let #(ids, blocks) = blocks_view(renderer, ids, item.blocks, pack)
+      let #(ids, blocks) = blocks_view(renderer, ids, item.blocks, Nested(pack))
 
       #(ids, promise.map(blocks, html.li([], _)))
     })
@@ -211,7 +225,7 @@ fn items_view(
 fn paragraph(
   renderer: Renderer(msg),
   inlines: List(Inline),
-  pack: ListPack,
+  parent: Parent,
 ) -> Promise(List(Element(msg))) {
   case visible(inlines) {
     [RawHtml(raw)] -> html_block(renderer, raw)
@@ -223,9 +237,10 @@ fn paragraph(
       promise.resolve([html.figure([], list.append(image, [caption]))])
     }
     inlines ->
-      case pack {
-        Tight -> promise.resolve(renderer.view_inlines(inlines))
-        Loose -> promise.resolve([html.p([], renderer.view_inlines(inlines))])
+      case parent {
+        Nested(Tight) -> promise.resolve(renderer.view_inlines(inlines))
+        Root | Nested(Loose) ->
+          promise.resolve([html.p([], renderer.view_inlines(inlines))])
       }
   }
 }
@@ -272,7 +287,8 @@ fn footnotes(renderer: Renderer(msg), ids: Ids) -> Promise(List(Element(msg))) {
           ],
           [icons.long_arrow_up_left([attribute.aria_hidden(True)])],
         )
-      let #(ids, blocks) = blocks_view(renderer, ids, note.blocks, Loose)
+      let #(ids, blocks) =
+        blocks_view(renderer, ids, note.blocks, Nested(Loose))
       let item =
         promise.map(blocks, fn(blocks) {
           html.li([attribute.id("fn-" <> number)], list.append(blocks, [back]))
