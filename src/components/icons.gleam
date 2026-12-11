@@ -889,6 +889,19 @@ pub fn arrow_up_right(attributes: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
+pub fn chat_bubble_warning(attributes: List(Attribute(msg))) -> Element(msg) {
+  icon("0 0 24 24", attributes, [
+    svg.path([attribute.attribute("d", "M12 8L12 12")]),
+    svg.path([attribute.attribute("d", "M12 16.01L12.01 15.9989")]),
+    svg.path([
+      attribute.attribute(
+        "d",
+        "M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z",
+      ),
+    ]),
+  ])
+}
+
 pub fn check(attributes: List(Attribute(msg))) -> Element(msg) {
   icon("0 0 24 24", attributes, [
     svg.path([attribute.attribute("d", "M5 13L9 17L19 7")]),
@@ -977,6 +990,32 @@ pub fn home_simple_door(attributes: List(Attribute(msg))) -> Element(msg) {
       attribute.attribute(
         "d",
         "M9 21H7C4.79086 21 3 19.2091 3 17V10.7076C3 9.30887 3.73061 8.01175 4.92679 7.28679L9.92679 4.25649C11.2011 3.48421 12.7989 3.48421 14.0732 4.25649L19.0732 7.28679C20.2694 8.01175 21 9.30887 21 10.7076V17C21 19.2091 19.2091 21 17 21H15M9 21V17C9 15.3431 10.3431 14 12 14V14C13.6569 14 15 15.3431 15 17V21M9 21H15",
+      ),
+    ]),
+  ])
+}
+
+pub fn info_circle(attributes: List(Attribute(msg))) -> Element(msg) {
+  icon("0 0 24 24", attributes, [
+    svg.path([attribute.attribute("d", "M12 11.5V16.5")]),
+    svg.path([attribute.attribute("d", "M12 7.51L12.01 7.49889")]),
+    svg.path([
+      attribute.attribute(
+        "d",
+        "M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z",
+      ),
+    ]),
+  ])
+}
+
+pub fn light_bulb(attributes: List(Attribute(msg))) -> Element(msg) {
+  icon("0 0 24 24", attributes, [
+    svg.path([attribute.attribute("d", "M9 18H15")]),
+    svg.path([attribute.attribute("d", "M10 21H14")]),
+    svg.path([
+      attribute.attribute(
+        "d",
+        "M9.00082 15C9.00098 13 8.50098 12.5 7.50082 11.5C6.50067 10.5 6.02422 9.48689 6.00082 8C5.95284 4.95029 8.00067 3 12.0008 3C16.001 3 18.0488 4.95029 18.0008 8C17.9774 9.48689 17.5007 10.5 16.5008 11.5C15.501 12.5 15.001 13 15.0008 15",
       ),
     ]),
   ])
@@ -1132,6 +1171,36 @@ pub fn trash(attributes: List(Attribute(msg))) -> Element(msg) {
         "M21 6L15.375 6M3 6L8.625 6M8.625 6V4C8.625 2.89543 9.52043 2 10.625 2H13.375C14.4796 2 15.375 2.89543 15.375 4V6M8.625 6L15.375 6",
       ),
     ]),
+  ])
+}
+
+pub fn warning_hexagon(attributes: List(Attribute(msg))) -> Element(msg) {
+  icon("0 0 24 24", attributes, [
+    svg.path([
+      attribute.attribute(
+        "d",
+        "M1.1732 12.3C1.06603 12.1144 1.06603 11.8856 1.17321 11.7L6.3268 2.77372C6.43397 2.58808 6.63205 2.47372 6.84641 2.47372H17.1536C17.3679 2.47372 17.566 2.58808 17.6732 2.77372L22.8268 11.7C22.934 11.8856 22.934 12.1144 22.8268 12.3L17.6732 21.2263C17.566 21.4119 17.3679 21.5263 17.1536 21.5263H6.84641C6.63205 21.5263 6.43397 21.4119 6.32679 21.2263L1.1732 12.3Z",
+      ),
+    ]),
+    svg.path([attribute.attribute("d", "M12 8L12 12")]),
+    svg.path([attribute.attribute("d", "M12 16.01L12.01 15.9989")]),
+  ])
+}
+
+pub fn warning_triangle(attributes: List(Attribute(msg))) -> Element(msg) {
+  icon("0 0 24 24", attributes, [
+    svg.path([
+      attribute.attribute(
+        "d",
+        "M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z",
+      ),
+      attribute.attribute("stroke-linejoin", "miter"),
+    ]),
+    svg.path([
+      attribute.attribute("d", "M12 9V13"),
+      attribute.attribute("stroke-linejoin", "miter"),
+    ]),
+    svg.path([attribute.attribute("d", "M12 17.01L12.01 16.9989")]),
   ])
 }
 

@@ -15,6 +15,9 @@ import lustre/element/html
 @external(javascript, "url:/styles/style.css", "default")
 fn stylesheet_url() -> String
 
+@external(javascript, "url:/styles/markdown.css", "default")
+fn markdown_stylesheet_url() -> String
+
 pub const nav_id = "story-nav"
 
 const viewports = [
@@ -596,6 +599,10 @@ fn document(
       ]),
       html.title([], title),
       html.link([attribute.rel("stylesheet"), attribute.href(stylesheet_url())]),
+      html.link([
+        attribute.rel("stylesheet"),
+        attribute.href(markdown_stylesheet_url()),
+      ]),
       html.script(
         [
           attribute.type_("module"),
