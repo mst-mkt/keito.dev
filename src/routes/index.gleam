@@ -314,6 +314,7 @@ fn render_html(data: #(List(Link), List(Post))) -> Element(Nil) {
                             ]),
                             html.span(
                               [
+                                attribute.lang("ja"),
                                 attribute.class(
                                   "truncate text-sm text-muted transition-colors group-hover:text-fg group-focus-visible:text-fg",
                                 ),
