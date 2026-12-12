@@ -54,7 +54,7 @@ fn render_html(posts: List(Post)) -> Element(Nil) {
       ]),
     ],
     content: [
-      html.div([attribute.class("grid enter gap-y-10")], [
+      html.div([attribute.class("grid enter grid-cols-1 gap-y-10")], [
         html.h1([attribute.class("sr-only")], [html.text("Blog")]),
         ..case posts {
           [] -> [
@@ -64,7 +64,7 @@ fn render_html(posts: List(Post)) -> Element(Nil) {
             list.map(post.group_by_year(posts), fn(group) {
               let #(year, posts) = group
 
-              html.section([attribute.class("grid gap-y-4")], [
+              html.section([attribute.class("grid grid-cols-1 gap-y-4")], [
                 html.h2(
                   [
                     attribute.class(
@@ -74,7 +74,7 @@ fn render_html(posts: List(Post)) -> Element(Nil) {
                   [html.text(int.to_string(year))],
                 ),
                 html.ul(
-                  [attribute.class("grid gap-y-3")],
+                  [attribute.class("grid grid-cols-1 gap-y-3")],
                   list.map(posts, fn(entry) {
                     let published_at = entry.published_at
                     let month = calendar.month_to_int(published_at.month)

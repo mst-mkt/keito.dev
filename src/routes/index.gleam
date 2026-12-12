@@ -110,7 +110,7 @@ fn render_html(data: #(List(Link), List(Post))) -> Element(Nil) {
       })
     ],
     content: [
-      html.div([attribute.class("h-card grid enter gap-y-12")], [
+      html.div([attribute.class("h-card grid enter grid-cols-1 gap-y-12")], [
         html.header([attribute.class("grid gap-y-4")], [
           avatar.view(),
           html.hgroup([], [
@@ -244,9 +244,12 @@ fn render_html(data: #(List(Link), List(Post))) -> Element(Nil) {
         case recent_posts {
           [] -> element.none()
           _ ->
-            html.div([attribute.class("grid gap-y-3")], [
+            html.div([attribute.class("grid grid-cols-1 gap-y-3")], [
               html.ul(
-                [attribute.aria_label("Posts"), attribute.class("grid gap-y-3")],
+                [
+                  attribute.aria_label("Posts"),
+                  attribute.class("grid grid-cols-1 gap-y-3"),
+                ],
                 list.map(recent_posts, fn(entry) {
                   let published_at = entry.published_at
                   let month = calendar.month_to_int(published_at.month)
